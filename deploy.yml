@@ -1,0 +1,43 @@
+Name of the workflow displayed in the GitHub Actions tab
+​name: Deploy to GitHub Pages
+​Controls when the workflow will run
+​on:
+​Automatically run on pushes to the main branch
+​push:
+branches:
+- "main"
+​Allows you to run this workflow manually from the Actions tab
+​workflow_dispatch:
+​Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+​permissions:
+contents: read
+pages: write
+id-token: write
+​Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+​concurrency:
+group: "pages"
+cancel-in-progress: false
+​jobs:
+​Single deploy job since we're just deploying static files
+​deploy:
+environment:
+name: github-pages
+url: ${{ steps.deployment.outputs.page_url }}
+runs-on: ubuntu-latest
+steps:
+# Checks out your repository code
+- name: Checkout repository
+uses: actions/checkout@v4
+​# Configures GitHub Pages
+- name: Setup Pages
+uses: actions/configure-pages@v5
+​# Uploads the entire repository root as a Pages artifact
+# (If your built site is in a folder like 'dist' or 'build', change '.' to './dist')
+- name: Upload artifact
+uses: actions/upload-pages-artifact@v3
+with:
+path: '.'
+​# Deploys the uploaded artifact to GitHub Pages
+- name: Deploy to GitHub Pages
+id: deployment
+uses: actions/deploy-pages@v4
