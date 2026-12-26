@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #0B2545;
+  --color-navy-hover: #133B6B;
+  --color-teal-brand: #0F766E;
+  --color-gold-brand: #B88322;
+  --color-fb: #1877F2;
+  --color-canvas: #F3F6FA;
+  --color-ink: #1E293B;
+  --color-muted: #64748B;
+  --color-line: #CBD5E1;
+  --color-pass: #047857;
+  --color-fail: #B91C1C;
+  --color-warn: #B45309;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-serif: "Merriweather", "Noto Sans Devanagari", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.grade-sheet-frame {
+  background: #ffffff;
+  border: 3px double #0B2545;
+  outline: 1.5px solid #B88322;
+  outline-offset: -8px;
+}
+
+.sticky-col-sn {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+  background: #ffffff;
+}
+
+.sticky-col-name {
+  position: sticky;
+  left: 44px;
+  z-index: 10;
+  background: #ffffff;
+  box-shadow: 2px 0 6px -3px rgba(11, 37, 69, 0.12);
+}
+
+thead .sticky-col-sn,
+thead .sticky-col-name {
+  background: #EAF0F7;
+  z-index: 20;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-page-break:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .grade-sheet-frame {
+    box-shadow: none !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: 3px double #0B2545 !important;
+    outline: 1.5px solid #B88322 !important;
+    outline-offset: -7px !important;
+  }
+}
+
+.print-only {
+  display: none;
+}

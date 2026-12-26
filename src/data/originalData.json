@@ -1,0 +1,1657 @@
+{
+  "version": 2,
+  "activeSheetId": "sheet_class5_2081",
+  "publicPortalUrl": "",
+  "defaultLogoUrl": "/assets/school-logo.jpg",
+  "defaultProducerUrl": "/assets/producer-photo.jpg",
+  "originalSheet": {
+    "id": "sheet_class5_2081",
+    "label": "Class 5 — Annual Examination 2081",
+    "savedAt": "2026-12-26",
+    "settings": {
+      "schoolName": "Aadarsh Balbikash Academy",
+      "motto": "Education For Excellency Of Empowerment",
+      "address": "Janaki RMC, Amarawati -9 Kailali",
+      "academicYear": "2081",
+      "examination": "Annual Examination",
+      "schoolDays": 222,
+      "gradeClass": "5",
+      "subjectCount": 8,
+      "passPercent": 35,
+      "resultDate": "2081/12/25",
+      "showLogo": true,
+      "showStudentImage": false,
+      "feedbackMode": 2,
+      "producerName": "Ehitbasanta Bhataraaie",
+      "signatures": [
+        {
+          "name": "Krishna Bhat",
+          "designation": "Class Teacher"
+        },
+        {
+          "name": "Kirtinidhi Bist",
+          "designation": "Exam Head"
+        },
+        {
+          "name": "Nabin Bahadur Sodari",
+          "designation": "Principal"
+        }
+      ],
+      "remarks": [
+        {
+          "minGpa": 3.6,
+          "grade": "A+",
+          "standard": "Outstanding",
+          "editable": "Excellent ! keep it up"
+        },
+        {
+          "minGpa": 3.2,
+          "grade": "A",
+          "standard": "Excellent",
+          "editable": "Outstandind! keep it up "
+        },
+        {
+          "minGpa": 2.8,
+          "grade": "B+",
+          "standard": "Very Good",
+          "editable": "Well done , need to improve "
+        },
+        {
+          "minGpa": 2.4,
+          "grade": "B",
+          "standard": "Good",
+          "editable": "very good, need focus"
+        },
+        {
+          "minGpa": 2,
+          "grade": "C+",
+          "standard": "Satisfactory",
+          "editable": "not enough need more labour "
+        },
+        {
+          "minGpa": 1.6,
+          "grade": "C",
+          "standard": "Acceptable",
+          "editable": "Labour for better result"
+        },
+        {
+          "minGpa": 1.2,
+          "grade": "D+",
+          "standard": "Partially Acceptable",
+          "editable": "Hope better next time"
+        },
+        {
+          "minGpa": 0.8,
+          "grade": "D",
+          "standard": "Insufficient",
+          "editable": "You need more attention"
+        },
+        {
+          "minGpa": 0,
+          "grade": "E",
+          "standard": "Very Insufficient",
+          "editable": "Sometimes you win, sometimes you learn"
+        }
+      ],
+      "gradingMode": "excel35",
+      "cdcSeparateCheck": false,
+      "producerPosition": "right",
+      "phone": "",
+      "email": "",
+      "portalUrl": "https://ais-dev-k6xlvnozvsvl22mnmbznir-502569678531.asia-southeast1.run.app",
+      "lookupMode": "easy"
+    },
+    "subjects": [
+      {
+        "id": "sub1",
+        "name": "English",
+        "shortName": "English",
+        "wtp": 5,
+        "thFM": 50,
+        "prFM": 50,
+        "hasPr": true,
+        "active": true
+      },
+      {
+        "id": "sub2",
+        "name": "Nepali",
+        "shortName": "Nepali",
+        "wtp": 5,
+        "thFM": 50,
+        "prFM": 50,
+        "hasPr": true,
+        "active": true
+      },
+      {
+        "id": "sub3",
+        "name": "Easy",
+        "shortName": "Easy",
+        "wtp": 205,
+        "thFM": 50,
+        "prFM": 0,
+        "hasPr": false,
+        "active": true
+      },
+      {
+        "id": "sub4",
+        "name": "Mathematic",
+        "shortName": "Mathematic",
+        "wtp": 5,
+        "thFM": 50,
+        "prFM": 50,
+        "hasPr": true,
+        "active": true
+      },
+      {
+        "id": "sub5",
+        "name": "Science",
+        "shortName": "Science",
+        "wtp": 5,
+        "thFM": 50,
+        "prFM": 50,
+        "hasPr": true,
+        "active": true
+      },
+      {
+        "id": "sub6",
+        "name": "Social",
+        "shortName": "Social",
+        "wtp": 5,
+        "thFM": 50,
+        "prFM": 50,
+        "hasPr": true,
+        "active": true
+      },
+      {
+        "id": "sub7",
+        "name": "Health & Phy",
+        "shortName": "Health & Phy",
+        "wtp": 5,
+        "thFM": 50,
+        "prFM": 50,
+        "hasPr": true,
+        "active": true
+      },
+      {
+        "id": "sub8",
+        "name": "G.K.",
+        "shortName": "G.K.",
+        "wtp": 2.5,
+        "thFM": 50,
+        "prFM": 0,
+        "hasPr": false,
+        "active": true
+      },
+      {
+        "id": "sub9",
+        "name": "Computer",
+        "shortName": "Comp",
+        "wtp": 4,
+        "thFM": 50,
+        "prFM": 50,
+        "hasPr": true,
+        "active": false
+      }
+    ],
+    "students": [
+      {
+        "sn": 1,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Anil Jaishi",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 218,
+        "marks": {
+          "sub1": {
+            "th": 44,
+            "pr": 48
+          },
+          "sub2": {
+            "th": 43,
+            "pr": 43
+          },
+          "sub3": {
+            "th": 48,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 48,
+            "pr": 49
+          },
+          "sub5": {
+            "th": 35,
+            "pr": 45
+          },
+          "sub6": {
+            "th": 32,
+            "pr": 43
+          },
+          "sub7": {
+            "th": 45,
+            "pr": 47
+          },
+          "sub8": {
+            "th": 43,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 2,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Asmin Bist",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 204,
+        "marks": {
+          "sub1": {
+            "th": 21,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 21,
+            "pr": 33
+          },
+          "sub3": {
+            "th": 22,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 18,
+            "pr": 33
+          },
+          "sub5": {
+            "th": 12,
+            "pr": 30
+          },
+          "sub6": {
+            "th": 22,
+            "pr": 43
+          },
+          "sub7": {
+            "th": 18,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 24,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 3,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Avanjal Rawal",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 213,
+        "marks": {
+          "sub1": {
+            "th": 25,
+            "pr": 46
+          },
+          "sub2": {
+            "th": 29,
+            "pr": 34
+          },
+          "sub3": {
+            "th": 26,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 25,
+            "pr": 37
+          },
+          "sub5": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 38,
+            "pr": 46
+          },
+          "sub7": {
+            "th": 27,
+            "pr": 40
+          },
+          "sub8": {
+            "th": 35,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 4,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Bhawana Shahi",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 200,
+        "marks": {
+          "sub1": {
+            "th": 21,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 31,
+            "pr": 39
+          },
+          "sub3": {
+            "th": 39,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 28,
+            "pr": 40
+          },
+          "sub5": {
+            "th": 23,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 31,
+            "pr": 45
+          },
+          "sub7": {
+            "th": 25,
+            "pr": 39
+          },
+          "sub8": {
+            "th": 27,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 5,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Biswash Ukheda",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 198,
+        "marks": {
+          "sub1": {
+            "th": 21,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 20,
+            "pr": 29
+          },
+          "sub3": {
+            "th": 10,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 18,
+            "pr": 33
+          },
+          "sub5": {
+            "th": 12,
+            "pr": 30
+          },
+          "sub6": {
+            "th": 9,
+            "pr": 41
+          },
+          "sub7": {
+            "th": 4,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 8,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 6,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Dan Bahadur Nepali",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 199,
+        "marks": {
+          "sub1": {
+            "th": 23,
+            "pr": 46
+          },
+          "sub2": {
+            "th": 39,
+            "pr": 34
+          },
+          "sub3": {
+            "th": 39,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 26,
+            "pr": 39
+          },
+          "sub5": {
+            "th": 24,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 27,
+            "pr": 44
+          },
+          "sub7": {
+            "th": 27,
+            "pr": 41
+          },
+          "sub8": {
+            "th": 47,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 7,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Erik Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 204,
+        "marks": {
+          "sub1": {
+            "th": 33,
+            "pr": 47
+          },
+          "sub2": {
+            "th": 30,
+            "pr": 36
+          },
+          "sub3": {
+            "th": 31,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 42,
+            "pr": 46
+          },
+          "sub5": {
+            "th": 31,
+            "pr": 45
+          },
+          "sub6": {
+            "th": 36,
+            "pr": 46
+          },
+          "sub7": {
+            "th": 30,
+            "pr": 45
+          },
+          "sub8": {
+            "th": 44,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 8,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Gokarna Bhat",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 202,
+        "marks": {
+          "sub1": {
+            "th": 31,
+            "pr": 46
+          },
+          "sub2": {
+            "th": 35,
+            "pr": 39
+          },
+          "sub3": {
+            "th": 27,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 38,
+            "pr": 45
+          },
+          "sub5": {
+            "th": 27,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 32,
+            "pr": 46
+          },
+          "sub7": {
+            "th": 30,
+            "pr": 40
+          },
+          "sub8": {
+            "th": 41,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 9,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Gunjan Tamatta",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 201,
+        "marks": {
+          "sub1": {
+            "th": 21,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 20,
+            "pr": 33
+          },
+          "sub3": {
+            "th": 11,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 18,
+            "pr": 41
+          },
+          "sub5": {
+            "th": 19,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 8,
+            "pr": 41
+          },
+          "sub7": {
+            "th": 3,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 18,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 10,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Imran Saud",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 187,
+        "marks": {
+          "sub1": {
+            "th": 29,
+            "pr": 46
+          },
+          "sub2": {
+            "th": 33,
+            "pr": 36
+          },
+          "sub3": {
+            "th": 36,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 23,
+            "pr": 36
+          },
+          "sub5": {
+            "th": 28,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 31,
+            "pr": 44
+          },
+          "sub7": {
+            "th": 31,
+            "pr": 40
+          },
+          "sub8": {
+            "th": 42,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 11,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Karuna Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 184,
+        "marks": {
+          "sub1": {
+            "th": 22,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 30,
+            "pr": 38
+          },
+          "sub3": {
+            "th": 30,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 20,
+            "pr": 39
+          },
+          "sub5": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 25,
+            "pr": 46
+          },
+          "sub7": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub8": {
+            "th": 35,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 12,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Kristima Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 164,
+        "marks": {
+          "sub1": {
+            "th": 25,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 24,
+            "pr": 40
+          },
+          "sub3": {
+            "th": 32,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 30,
+            "pr": 38
+          },
+          "sub5": {
+            "th": 22,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 33,
+            "pr": 46
+          },
+          "sub7": {
+            "th": 21,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 28,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 13,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Labesh Saud",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 201,
+        "marks": {
+          "sub1": {
+            "th": 26,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 35,
+            "pr": 34
+          },
+          "sub3": {
+            "th": 38,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 35,
+            "pr": 45
+          },
+          "sub5": {
+            "th": 27,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 46,
+            "pr": 48
+          },
+          "sub7": {
+            "th": 35,
+            "pr": 40
+          },
+          "sub8": {
+            "th": 44,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 14,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Melisha Giri",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 202,
+        "marks": {
+          "sub1": {
+            "th": 44,
+            "pr": 48
+          },
+          "sub2": {
+            "th": 45,
+            "pr": 43
+          },
+          "sub3": {
+            "th": 46,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 48,
+            "pr": 46
+          },
+          "sub5": {
+            "th": 45,
+            "pr": 45
+          },
+          "sub6": {
+            "th": 48,
+            "pr": 48
+          },
+          "sub7": {
+            "th": 49,
+            "pr": 47
+          },
+          "sub8": {
+            "th": 48,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 15,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Mukeah Sunar",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 205,
+        "marks": {
+          "sub1": {
+            "th": 34,
+            "pr": 47
+          },
+          "sub2": {
+            "th": 33,
+            "pr": 32
+          },
+          "sub3": {
+            "th": 39,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 30,
+            "pr": 36
+          },
+          "sub5": {
+            "th": 24,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 40,
+            "pr": 46
+          },
+          "sub7": {
+            "th": 32,
+            "pr": 40
+          },
+          "sub8": {
+            "th": 47,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 16,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Mukesh Shahi",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 179,
+        "marks": {
+          "sub1": {
+            "th": 21,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 27,
+            "pr": 34
+          },
+          "sub3": {
+            "th": 8,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 22,
+            "pr": 45
+          },
+          "sub5": {
+            "th": 18,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 20,
+            "pr": 42
+          },
+          "sub7": {
+            "th": 13,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 20,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 17,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Nirmal Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 165,
+        "marks": {
+          "sub1": {
+            "th": 30,
+            "pr": 47
+          },
+          "sub2": {
+            "th": 24,
+            "pr": 35
+          },
+          "sub3": {
+            "th": 29,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 22,
+            "pr": 36
+          },
+          "sub5": {
+            "th": 20,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 20,
+            "pr": 42
+          },
+          "sub7": {
+            "th": 17,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 29,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 18,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Princi Dhami",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 207,
+        "marks": {
+          "sub1": {
+            "th": 36,
+            "pr": 46
+          },
+          "sub2": {
+            "th": 27,
+            "pr": 37
+          },
+          "sub3": {
+            "th": 29,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 34,
+            "pr": 45
+          },
+          "sub5": {
+            "th": 25,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 22,
+            "pr": 43
+          },
+          "sub7": {
+            "th": 32,
+            "pr": 40
+          },
+          "sub8": {
+            "th": 33,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 19,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Prinsi Upadhyay",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 194,
+        "marks": {
+          "sub1": {
+            "th": 43,
+            "pr": 47
+          },
+          "sub2": {
+            "th": 27,
+            "pr": 37
+          },
+          "sub3": {
+            "th": 36,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 42,
+            "pr": 46
+          },
+          "sub5": {
+            "th": 25,
+            "pr": 40
+          },
+          "sub6": {
+            "th": 42,
+            "pr": 48
+          },
+          "sub7": {
+            "th": 32,
+            "pr": 45
+          },
+          "sub8": {
+            "th": 45,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 20,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Pritam Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 192,
+        "marks": {
+          "sub1": {
+            "th": 20,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 29,
+            "pr": 36
+          },
+          "sub3": {
+            "th": 21,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 20,
+            "pr": 36
+          },
+          "sub5": {
+            "th": 19,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 24,
+            "pr": 43
+          },
+          "sub7": {
+            "th": 14,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 23,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 21,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Pritika Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 168,
+        "marks": {
+          "sub1": {
+            "th": 22,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 24,
+            "pr": 38
+          },
+          "sub3": {
+            "th": 34,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 26,
+            "pr": 38
+          },
+          "sub5": {
+            "th": 20,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 20,
+            "pr": 41
+          },
+          "sub7": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub8": {
+            "th": 37,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 22,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Reshmi Thapa",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 187,
+        "marks": {
+          "sub1": {
+            "th": 30,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 27,
+            "pr": 37
+          },
+          "sub3": {
+            "th": 37,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 28,
+            "pr": 42
+          },
+          "sub5": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 22,
+            "pr": 43
+          },
+          "sub7": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub8": {
+            "th": 33,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 23,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Samar Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 188,
+        "marks": {
+          "sub1": {
+            "th": 21,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 14,
+            "pr": 38
+          },
+          "sub3": {
+            "th": 6,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 18,
+            "pr": 38
+          },
+          "sub5": {
+            "th": 18,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 2,
+            "pr": 41
+          },
+          "sub7": {
+            "th": 1,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 20,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 24,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Sapnil Saud",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 205,
+        "marks": {
+          "sub1": {
+            "th": 22,
+            "pr": 42
+          },
+          "sub2": {
+            "th": 24,
+            "pr": 39
+          },
+          "sub3": {
+            "th": 31,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 26,
+            "pr": 39
+          },
+          "sub5": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 24,
+            "pr": 45
+          },
+          "sub7": {
+            "th": 18,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 40,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 25,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Sukhad Devkota",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 200,
+        "marks": {
+          "sub1": {
+            "th": 30,
+            "pr": 46
+          },
+          "sub2": {
+            "th": 27,
+            "pr": 37
+          },
+          "sub3": {
+            "th": 28,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 38,
+            "pr": 46
+          },
+          "sub5": {
+            "th": 20,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 32,
+            "pr": 45
+          },
+          "sub7": {
+            "th": 21,
+            "pr": 35
+          },
+          "sub8": {
+            "th": 42,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 26,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Sumitra Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 185,
+        "marks": {
+          "sub1": {
+            "th": 29,
+            "pr": 47
+          },
+          "sub2": {
+            "th": 27,
+            "pr": 40
+          },
+          "sub3": {
+            "th": 28,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 32,
+            "pr": 41
+          },
+          "sub5": {
+            "th": 22,
+            "pr": 35
+          },
+          "sub6": {
+            "th": 39,
+            "pr": 47
+          },
+          "sub7": {
+            "th": 25,
+            "pr": 35
+          },
+          "sub8": {
+            "th": 34,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      },
+      {
+        "sn": 27,
+        "schoolCode": "710310017",
+        "schoolName": "Aadarsh Balbikash Academy",
+        "address": "",
+        "symbolNo": "",
+        "name": "Yogesh Chaudhary",
+        "sex": "",
+        "dob": "",
+        "fatherName": "",
+        "motherName": "",
+        "localSubject": "",
+        "attendance": 196,
+        "marks": {
+          "sub1": {
+            "th": 21,
+            "pr": 40
+          },
+          "sub2": {
+            "th": 20,
+            "pr": 37
+          },
+          "sub3": {
+            "th": 6,
+            "pr": ""
+          },
+          "sub4": {
+            "th": 18,
+            "pr": 37
+          },
+          "sub5": {
+            "th": 10,
+            "pr": 30
+          },
+          "sub6": {
+            "th": 7,
+            "pr": 25
+          },
+          "sub7": {
+            "th": 7,
+            "pr": 30
+          },
+          "sub8": {
+            "th": 20,
+            "pr": ""
+          },
+          "sub9": {
+            "th": "",
+            "pr": ""
+          }
+        },
+        "resultOverride": "",
+        "photo": ""
+      }
+    ]
+  }
+}

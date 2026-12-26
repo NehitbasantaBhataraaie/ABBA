@@ -1,0 +1,6 @@
+{
+  "name": "Aadrash Result Management System",
+  "description": "Offline-first IndexedDB + Firebase Firestore School Result Management System with Nepal 35% Grading, Printable A4 Grade Sheets (A/B/C), Excel/JSON Import-Export, and Student Online Portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
