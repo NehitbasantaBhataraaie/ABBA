@@ -9,8 +9,9 @@ import {
   SchoolMeta,
   StudentRecord,
 } from '../types';
-import { computeSheet, sanitizeId } from './grading';
+import { computeSheet, formatGP, sanitizeId } from './grading';
 import { normalizeSheet, normalizeStudent } from './indexedDb';
+import { DEFAULT_LOGO_PATH, DEFAULT_PRODUCER_PATH, resolveAssetUrl } from './assets';
 import firebaseConfig from '../../firebase-applet-config.json';
 import firestoreRulesRaw from '../../firestore.rules?raw';
 import blueprintRaw from '../../firebase-blueprint.json?raw';
@@ -28,11 +29,11 @@ function triggerDownload(blob: Blob, filename: string): void {
   }, 1500);
 }
 
-async function urlToDataUrl(url?: string): Promise<string> {
-  if (!url) return '';
-  if (url.startsWith('data:')) return url;
+async function urlToDataUrl(url?: string, fallbackPath = DEFAULT_LOGO_PATH): Promise<string> {
+  if (!url && !fallbackPath) return '';
+  if (url && url.startsWith('data:')) return url;
   try {
-    const res = await fetch(url);
+    const res = await fetch(resolveAssetUrl(url, fallbackPath));
     if (!res.ok) return '';
     const blob = await res.blob();
     return await new Promise<string>((resolve) => {
@@ -60,8 +61,8 @@ export function exportJsonBackup(
     assets: assets
       ? {
           schoolLogo: assets.schoolLogo,
-          producerPhoto: assets.producerPhoto,
           studentPhotos: assets.studentPhotos,
+          signatureImages: assets.signatureImages || {},
         }
       : undefined,
   };
@@ -90,10 +91,11 @@ export function parseJsonBackup(text: string): {
   const assets: Partial<LocalAssets> = {};
   if (parsed.assets?.schoolLogo) assets.schoolLogo = String(parsed.assets.schoolLogo);
   else if (parsed.schoolLogo) assets.schoolLogo = String(parsed.schoolLogo);
-  if (parsed.assets?.producerPhoto) assets.producerPhoto = String(parsed.assets.producerPhoto);
-  else if (parsed.producerPhoto) assets.producerPhoto = String(parsed.producerPhoto);
   if (parsed.assets?.studentPhotos && typeof parsed.assets.studentPhotos === 'object') {
     assets.studentPhotos = parsed.assets.studentPhotos;
+  }
+  if (parsed.assets?.signatureImages && typeof parsed.assets.signatureImages === 'object') {
+    assets.signatureImages = parsed.assets.signatureImages;
   }
   return {
     school: parsed.school && typeof parsed.school === 'object' ? parsed.school : undefined,
@@ -249,7 +251,7 @@ export function exportIndividualCsv(sheet: ResultSheet, computed: ComputedSheet,
       else if (view === 'prGrade') vals.push(sub.hasPr && sub.prFM > 0 ? sc.prGrade : '-');
       else if (view === 'total') vals.push(sc.totalVal ?? '');
       else if (view === 'grade') vals.push(sc.finalGrade);
-      else vals.push(sc.hasAnyMark ? sc.finalGP.toFixed(1) : '');
+      else vals.push(sc.hasAnyMark ? formatGP(sc.finalGP, sc.finalGrade, 1) : '');
     }
     vals.push(r.totalObtained, r.percent, r.gpa, r.grade, r.result);
     lines.push(vals.map(esc).join(','));
@@ -295,7 +297,7 @@ export async function parseStudentsExcelOrCsv(
         sn: snVal,
         name,
         symbolNo: String(getVal(row, ['SymbolNo', 'Symbol No', 'Symbol', 'सिम्बल']) || ''),
-        section: String(getVal(row, ['Section', 'Sec', 'सेक्सन']) || 'A'),
+        section: String(getVal(row, ['Section', 'Sec', 'सेक्सन']) || '').trim(),
         schoolCode: String(getVal(row, ['SchoolCode', 'School Code', 'Code']) || ''),
         schoolName: String(getVal(row, ['SchoolName', 'School Name']) || sheet.settings.schoolName),
         sex: String(getVal(row, ['Sex', 'Gender', 'लिङ्ग']) || '') as '' | '1' | '2' | '3',
@@ -321,7 +323,7 @@ export async function generatePortalOnlyHtml(
   sheets: ResultSheet[],
   assets: LocalAssets
 ): Promise<string> {
-  const logoData = assets.schoolLogo || (await urlToDataUrl(school.defaultLogoUrl));
+  const logoData = assets.schoolLogo || (await urlToDataUrl(school.defaultLogoUrl, DEFAULT_LOGO_PATH));
   const publishedSheets = sheets.filter((s) => s.isPublished !== false);
   const bakedData = {
     school: {
@@ -331,6 +333,7 @@ export async function generatePortalOnlyHtml(
       phone: school.phone,
       email: school.email,
       logo: logoData,
+      signatures: assets.signatureImages || {},
     },
     sheets: publishedSheets.map((sh) => {
       const comp = computeSheet(sh);
@@ -374,7 +377,7 @@ export async function generatePortalOnlyHtml(
               prGrade: sc.prGrade,
               total: sc.totalVal ?? '',
               grade: sc.finalGrade,
-              gp: sc.hasAnyMark ? sc.finalGP.toFixed(1) : '',
+              gp: sc.hasAnyMark ? formatGP(sc.finalGP, sc.finalGrade, 1) : '',
             };
           }),
         })),
@@ -387,8 +390,12 @@ export async function generatePortalOnlyHtml(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>${school.name} — Student Result Portal</title>
+  <title>${school.name} — विद्यार्थी नतिजा पोर्टल | Student Result</title>
   <meta name="description" content="Official Student Result Portal for ${school.name}. Check your gradesheet online and print/save as PDF." />
+  <meta property="og:title" content="${school.name} — विद्यार्थी नतिजा पोर्टल" />
+  <meta property="og:description" content="आफ्नो कक्षा, नाम र रोल / सिम्बोल नम्बर राखेर सुरक्षित रूपमा आफ्नो आधिकारिक नतिजा हेर्नुहोस्।" />
+  <meta property="og:type" content="website" />
+  <meta name="robots" content="noindex,nofollow" />
   <style>
     :root{--navy:#0B2545;--teal:#0F766E;--gold:#B88322;--bg:#F3F6FA;--border:#CBD5E1;--pass:#047857;--fail:#B91C1C}
     *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:#1E293B}
@@ -440,7 +447,7 @@ export async function generatePortalOnlyHtml(
     function render(sh, r){
       const pass = !['fail','ng','absent'].includes(String(r.result||'').toLowerCase());
       const rows = r.scores.map((sc,i)=>\`<tr><td>\${i+1}</td><td class="left">\${esc(sc.name)}</td><td>\${esc(sc.wtp)}</td><td>\${esc(sc.th)}</td><td>\${sc.hasPr?esc(sc.pr):'-'}</td><td>\${esc(sc.total)}</td><td><b>\${esc(sc.grade)}</b></td><td>\${esc(sc.gp)}</td></tr>\`).join('');
-      const sigs = (sh.settings.signatures||[]).map(s=>\`<div style="text-align:center;min-width:120px;border-top:1px solid #475569;padding-top:4px;font-size:11px"><b>\${esc(s.name)}</b><br>\${esc(s.designation)}</div>\`).join('');
+      const sigs = (sh.settings.signatures||[]).slice(0,3).map((s,i)=>{const img=DATA.school.signatures&&DATA.school.signatures[String(i)];return \`<div style="text-align:center;min-width:130px;font-size:11px"><div style="height:44px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px">\${img?\`<img src="\${img}" alt="" style="max-height:40px;max-width:120px;object-fit:contain;mix-blend-mode:multiply"/>\`:''}</div><div style="border-top:1px solid #475569;padding-top:4px"><b>\${esc(s.name)}</b><br>\${esc(s.designation)}</div></div>\`}).join('');
       document.getElementById('out').innerHTML = \`<div class="sheet">
         <div style="display:flex;align-items:center;justify-content:center;gap:12px">
           \${DATA.school.logo?\`<img src="\${DATA.school.logo}" style="width:56px;height:56px;object-fit:cover;border-radius:8px"/>\`:''}
@@ -448,16 +455,16 @@ export async function generatePortalOnlyHtml(
         </div>
         <h3 style="text-align:center;margin:10px 0 4px;color:#B88322">\${esc(sh.settings.examination)} — \${esc(sh.settings.academicYear)} • GRADE SHEET</h3>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12px;background:#F8FAFC;border:1px solid #CBD5E1;padding:8px;margin-top:8px">
-          <div><b>Name:</b> \${esc(r.name)}</div><div><b>Class:</b> \${esc(sh.settings.gradeClass)} \${esc(r.section)}</div><div><b>Roll/S.N.:</b> \${esc(r.sn)}</div>
-          <div><b>Symbol:</b> \${esc(r.symbolNo||'-')}</div><div><b>DOB:</b> \${esc(r.dob||'-')}</div><div><b>Attendance:</b> \${esc(r.attendance||'-')} / \${esc(sh.settings.schoolDays)}</div>
+          <div><b>Name:</b> \${esc(r.name)}</div><div><b>\${r.section && String(r.section).trim() && String(r.section).trim().toLowerCase()!=='none' && String(r.section).trim()!=='-' ? 'Class / Section:' : 'Class:'}</b> \${esc(sh.settings.gradeClass)}\${r.section && String(r.section).trim() && String(r.section).trim().toLowerCase()!=='none' && String(r.section).trim()!=='-' ? ' - ' + esc(String(r.section).trim()) : ''}</div><div><b>Roll/S.N.:</b> \${esc(r.sn)}</div>
+          <div><b>Symbol:</b> \${esc(r.symbolNo||'-')}</div><div><b>DOB:</b> \${esc(r.dob||'-')}</div><div><b>School Days:</b> \${esc(sh.settings.schoolDays||'-')}</div><div><b>Present Days:</b> \${esc(r.attendance!==''&&r.attendance!=null?r.attendance:(sh.settings.presentDays!==''&&sh.settings.presentDays!=null?sh.settings.presentDays:'-'))}</div>
         </div>
         <table><thead><tr><th>SN</th><th>Subject</th><th>Credit/WTP</th><th>Th</th><th>Pr</th><th>Total</th><th>Grade</th><th>GP</th></tr></thead><tbody>\${rows}</tbody></table>
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:13px;padding:8px;background:#F8FAFC;border:1px solid #CBD5E1">
           <span><b>Total:</b> \${r.totalObtained} / \${r.totalFM}</span>
           <span><b>Percent:</b> \${r.percent}%</span>
-          <span><b>GPA:</b> \${r.gpa.toFixed(2)} (\${esc(r.grade)})</span>
+          <span><b>GPA:</b> \${r.grade === 'NG' ? '-' : r.gpa.toFixed(2)} (\${esc(r.grade)})</span>
           <span><b>Rank:</b> \${esc(r.rankLabel||'-')}</span>
-          <span class="badge \${pass?'pass':'fail'}">\${esc(r.result)}</span>
+          <span class="badge \${pass?'pass':'fail'}">\${esc(String(r.result||'').toLowerCase()==='pass'?'PASSED':String(r.result||'').toLowerCase()==='fail'?'FAILED':r.result)}</span>
         </div>
         <div style="margin-top:8px;font-size:12px"><b>Remarks:</b> \${esc(r.remark)}</div>
         <div style="display:flex;justify-content:space-between;gap:12px;margin-top:34px;flex-wrap:wrap">\${sigs}</div>
@@ -488,8 +495,8 @@ export async function generateFullSingleHtml(
   sheets: ResultSheet[],
   assets: LocalAssets
 ): Promise<string> {
-  const logoData = assets.schoolLogo || (await urlToDataUrl(school.defaultLogoUrl));
-  const prodData = assets.producerPhoto || (await urlToDataUrl(school.defaultProducerUrl));
+  const logoData = assets.schoolLogo || (await urlToDataUrl(school.defaultLogoUrl, DEFAULT_LOGO_PATH));
+  const prodData = await urlToDataUrl(DEFAULT_PRODUCER_PATH, DEFAULT_PRODUCER_PATH);
   const payload = {
     version: 3,
     school,
@@ -563,7 +570,7 @@ export async function generateFullSingleHtml(
     function compute(sh){
       const subs=sh.subjects.filter(s=>s.active);
       const pp=Number(sh.settings.passPercent||35);
-      const mode=sh.settings.gradingMode||'excel35';
+      const mode=sh.settings.gradingMode||'cdc35';
       const rows=sh.students.map(st=>{
         let tot=0,fm=0,wSum=0,wTot=0,fails=0;
         const sc={};
@@ -581,17 +588,17 @@ export async function generateFullSingleHtml(
         });
         const percent=fm>0?tot/fm*100:0;
         const gpa=wTot>0?Number((wSum/wTot).toFixed(2)):0;
-        const res=st.resultOverride||(fails>0?(mode==='cdc35'?'NG':'Fail'):'Pass');
+        const res=st.resultOverride||(fails>0?(mode==='cdc35'?'NG':'FAILED'):'PASSED');
         return{st,sc,tot,fm,percent:Number(percent.toFixed(2)),gpa,res,rank:''};
       });
-      const passRows=rows.filter(r=>r.res==='Pass').sort((a,b)=>b.tot-a.tot);
+      const passRows=rows.filter(r=>/^(pass|passed)$/i.test(String(r.res||''))).sort((a,b)=>b.tot-a.tot);
       passRows.forEach((r,i)=>{r.rank=i+1;});
       return{subs,rows};
     }
     function setTab(t){TAB=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===t));render();}
     function switchSheet(id){CUR=id;ST_IDX=0;render();}
     function updMark(si,subId,k,val){const sh=curSheet();const st=sh.students[si];st.marks[subId]=st.marks[subId]||{th:'',pr:''};st.marks[subId][k]=val===''?'':isNaN(Number(val))?val:Number(val);save();render();}
-    function addStu(){const sh=curSheet();const sn=sh.students.length+1;sh.students.push({id:'stu_'+Date.now(),sn,name:'New Student '+sn,symbolNo:'',section:'A',marks:{},attendance:'',resultOverride:''});save();render();}
+    function addStu(){const sh=curSheet();const sn=sh.students.length+1;sh.students.push({id:'stu_'+Date.now(),sn,name:'New Student '+sn,symbolNo:'',section:'',marks:{},attendance:'',resultOverride:''});save();render();}
     function delStu(si){if(!confirm('Delete student?'))return;curSheet().students.splice(si,1);save();render();}
     function exportJson(){const b=new Blob([JSON.stringify(STATE,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='aadrash_backup.json';a.click();}
     function saveSelfHtml(){STATE.savedAt=new Date().toISOString();const html=document.documentElement.outerHTML.replace(/const INITIAL = [\\s\\S]*?;\\n/, 'const INITIAL = '+JSON.stringify(STATE)+';\\n');const b=new Blob(['<!doctype html>\\n'+html],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Aadrash_Result_Single.html';a.click();}
@@ -604,7 +611,7 @@ export async function generateFullSingleHtml(
       const comp=compute(sh);
       const app=document.getElementById('app');
       if(TAB==='ledger'){
-        const pass=comp.rows.filter(r=>r.res==='Pass').length;
+        const pass=comp.rows.filter(r=>/^(pass|passed)$/i.test(String(r.res||''))).length;
         const head=comp.subs.map(s=>\`<th colspan="\${s.hasPr?2:1}">\${esc(s.shortName)}</th>\`).join('');
         const subh=comp.subs.map(s=>s.hasPr?'<th>Th</th><th>Pr</th>':'<th>Th</th>').join('');
         const body=comp.rows.map((r,i)=>{
@@ -653,10 +660,31 @@ export async function generateFullSingleHtml(
 </html>`;
 }
 
-export async function downloadSingleHtmlFile(school: SchoolMeta, sheets: ResultSheet[], assets: LocalAssets): Promise<void> {
-  const html = await generateFullSingleHtml(school, sheets, assets);
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  triggerDownload(blob, 'Aadrash_Result_Full_Single.html');
+async function fetchFullDesignSingleHtml(): Promise<string | null> {
+  try {
+    const res = await fetch(resolveAssetUrl('Aadrash_Result_Full_App.html'), { cache: 'no-store' });
+    if (!res.ok) return null;
+    const text = await res.text();
+    if (
+      text.toLowerCase().includes('<!doctype html') &&
+      text.includes('__AADRASH_EMBEDDED_ASSETS__') &&
+      text.includes('id="root"')
+    ) {
+      return text;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadSingleHtmlFile(
+  _school: SchoolMeta,
+  _sheets: ResultSheet[],
+  _assets: LocalAssets
+): Promise<void> {
+  // Permanently locked: index.html download is disabled
+  throw new Error('index.html download is locked.');
 }
 
 export async function downloadPortalOnlyHtmlFile(school: SchoolMeta, sheets: ResultSheet[], assets: LocalAssets): Promise<void> {
@@ -666,63 +694,10 @@ export async function downloadPortalOnlyHtmlFile(school: SchoolMeta, sheets: Res
 }
 
 export async function downloadCompleteProjectZip(
-  school: SchoolMeta,
-  sheets: ResultSheet[],
-  assets: LocalAssets
+  _school: SchoolMeta,
+  _sheets: ResultSheet[],
+  _assets: LocalAssets
 ): Promise<void> {
-  const zip = new JSZip();
-  const singleHtml = await generateFullSingleHtml(school, sheets, assets);
-  const portalHtml = await generatePortalOnlyHtml(school, sheets, assets);
-  const wb = buildWorkbookObject(school, sheets);
-  const xlsxBuf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
-
-  const sanitizedConfig = {
-    projectId: firebaseConfig.projectId,
-    appId: firebaseConfig.appId,
-    apiKey: firebaseConfig.apiKey,
-    authDomain: firebaseConfig.authDomain,
-    firestoreDatabaseId: firebaseConfig.firestoreDatabaseId,
-    storageBucket: firebaseConfig.storageBucket,
-    messagingSenderId: firebaseConfig.messagingSenderId,
-  };
-
-  const readme = `# Aadrash Result Management System (Upgraded v3)
-
-## Included Files
-- \`Aadrash_Result_Full_Single.html\` — Offline standalone full app (open directly in Chrome/Edge/mobile browser)
-- \`Student_Result_Portal_index.html\` — Student-only public portal (upload directly to Netlify Drop or GitHub Pages)
-- \`aadrash_backup_data.json\` — Complete JSON backup (school, all sheets, subjects, students)
-- \`aadrash_results_workbook.xlsx\` — Complete Excel workbook with Summary & Class sheets
-- \`firestore.rules\` — Hardened Firebase Firestore Security Rules (deploy to your Firebase project)
-- \`firebase-blueprint.json\` — Firestore schema documentation
-- \`firebase-config-template.json\` — Public Firebase web config fields (DO NOT add private keys or passwords!)
-
-## Firebase Configuration Fields (Public Client Config Only)
-Your Firebase web app connects using public client identifiers in \`firebase-applet-config.json\`:
-- \`apiKey\` (public browser key restricted by domain & rules — NOT a secret admin key)
-- \`authDomain\`
-- \`projectId\`
-- \`firestoreDatabaseId\`
-- \`storageBucket\`
-- \`messagingSenderId\`
-- \`appId\`
-
-## Security Note
-- Always enable **Google Sign-In** in Firebase Authentication.
-- Never put private service-account keys or passwords in frontend code.
-- Review and harden \`firestore.rules\` before wide public deployment.
-`;
-
-  zip.file('README_SETUP.md', readme);
-  zip.file('Aadrash_Result_Full_Single.html', singleHtml);
-  zip.file('Student_Result_Portal_index.html', portalHtml);
-  zip.file('aadrash_backup_data.json', JSON.stringify({ appName: 'Aadrash Result Management System', version: 3, exportedAt: new Date().toISOString(), school, sheets }, null, 2));
-  zip.file('aadrash_results_workbook.xlsx', xlsxBuf);
-  zip.file('firestore.rules', firestoreRulesRaw);
-  zip.file('firebase-blueprint.json', blueprintRaw);
-  zip.file('firebase-config-template.json', JSON.stringify(sanitizedConfig, null, 2));
-
-  const blob = await zip.generateAsync({ type: 'blob' });
-  const dateStr = new Date().toISOString().slice(0, 10);
-  triggerDownload(blob, `Aadrash_Result_Project_Package_${dateStr}.zip`);
+  // Permanently locked: Project ZIP download is disabled
+  throw new Error('Project ZIP download is locked.');
 }

@@ -71,7 +71,9 @@ export interface SheetSettings {
   academicYear: string;
   examination: string;
   schoolDays: number;
+  presentDays?: number | string;
   gradeClass: string;
+  defaultSection?: string;
   subjectCount: number;
   passPercent: number;
   resultDate: string;
@@ -126,6 +128,7 @@ export interface LocalAssets {
   schoolLogo?: string;
   producerPhoto?: string;
   studentPhotos: Record<string, string>; // key: `${sheetId}::${studentId}`
+  signatureImages?: Record<string, string>; // key: '0' | '1' | '2' (Class Teacher, Exam Head, Principal)
 }
 
 export interface SyncQueueItem {

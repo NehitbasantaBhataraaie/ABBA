@@ -2,8 +2,8 @@
   "version": 2,
   "activeSheetId": "sheet_class5_2081",
   "publicPortalUrl": "",
-  "defaultLogoUrl": "/assets/school-logo.jpg",
-  "defaultProducerUrl": "/assets/producer-photo.jpg",
+  "defaultLogoUrl": "assets/school-logo.jpg",
+  "defaultProducerUrl": "assets/producer-photo.jpg",
   "originalSheet": {
     "id": "sheet_class5_2081",
     "label": "Class 5 — Annual Examination 2081",
@@ -17,7 +17,7 @@
       "schoolDays": 222,
       "gradeClass": "5",
       "subjectCount": 8,
-      "passPercent": 35,
+      "passPercent": 30,
       "resultDate": "2081/12/25",
       "showLogo": true,
       "showStudentImage": false,
@@ -75,25 +75,19 @@
           "editable": "Labour for better result"
         },
         {
-          "minGpa": 1.2,
-          "grade": "D+",
-          "standard": "Partially Acceptable",
-          "editable": "Hope better next time"
-        },
-        {
-          "minGpa": 0.8,
+          "minGpa": 0.01,
           "grade": "D",
-          "standard": "Insufficient",
-          "editable": "You need more attention"
+          "standard": "Basic",
+          "editable": "Needs regular study and guidance"
         },
         {
           "minGpa": 0,
-          "grade": "E",
-          "standard": "Very Insufficient",
-          "editable": "Sometimes you win, sometimes you learn"
+          "grade": "NG",
+          "standard": "Not Graded",
+          "editable": "Not Graded — needs extra effort"
         }
       ],
-      "gradingMode": "excel35",
+      "gradingMode": "cdc35",
       "cdcSeparateCheck": false,
       "producerPosition": "right",
       "phone": "",

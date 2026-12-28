@@ -5,7 +5,7 @@ import {
   ResultSheet,
   Subject,
 } from '../types';
-import { getActiveScale } from '../lib/grading';
+import { formatGP, formatResultLabel, getActiveScale } from '../lib/grading';
 
 interface GradeSheetCardProps {
   sheet: ResultSheet;
@@ -14,6 +14,7 @@ interface GradeSheetCardProps {
   format: GradeSheetFormat;
   logoSrc: string;
   studentPhotoSrc?: string;
+  signatureImages?: Record<string, string>;
   directEdit?: boolean;
   pageBreak?: boolean;
 }
@@ -32,6 +33,7 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
   format,
   logoSrc,
   studentPhotoSrc,
+  signatureImages,
   directEdit = false,
   pageBreak = false,
 }) => {
@@ -122,11 +124,21 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
           </b>
         </div>
         <div>
-          <span className="text-[#64748B] font-medium">Class / Section: </span>
-          <b {...editAttr}>
-            {settings.gradeClass}
-            {st.section ? ` - ${st.section}` : ''}
-          </b>
+          {(() => {
+            const rawSec = String(st.section || '').trim();
+            const hasSec = rawSec !== '' && rawSec.toLowerCase() !== 'none' && rawSec !== '-';
+            return (
+              <>
+                <span className="text-[#64748B] font-medium">
+                  {hasSec ? 'Class / Section: ' : 'Class: '}
+                </span>
+                <b {...editAttr}>
+                  {settings.gradeClass}
+                  {hasSec ? ` - ${rawSec}` : ''}
+                </b>
+              </>
+            );
+          })()}
         </div>
         <div>
           <span className="text-[#64748B] font-medium">Symbol No.: </span>
@@ -149,9 +161,19 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
           <b {...editAttr}>{sexLabel(st.sex)}</b>
         </div>
         <div>
-          <span className="text-[#64748B] font-medium">Attendance: </span>
+          <span className="text-[#64748B] font-medium">School Days: </span>
           <b {...editAttr} className="tabular-nums">
-            {st.attendance || '-'} / {settings.schoolDays}
+            {settings.schoolDays || '-'}
+          </b>
+        </div>
+        <div>
+          <span className="text-[#64748B] font-medium">Present Days: </span>
+          <b {...editAttr} className="tabular-nums">
+            {st.attendance !== '' && st.attendance !== undefined && st.attendance !== null
+              ? st.attendance
+              : settings.presentDays !== '' && settings.presentDays !== undefined && settings.presentDays !== null
+                ? settings.presentDays
+                : '-'}
           </b>
         </div>
         {(st.fatherName || st.motherName) && (
@@ -233,7 +255,7 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
                   {sc.finalGrade || '-'}
                 </td>
                 <td className="border border-[#94A3B8] px-1.5 py-1 text-center tabular-nums">
-                  {sc.hasAnyMark ? sc.finalGP.toFixed(1) : '-'}
+                  {sc.hasAnyMark ? formatGP(sc.finalGP, sc.finalGrade, 1) : '-'}
                 </td>
               </tr>
             );
@@ -256,7 +278,7 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
               </td>
               <td className="border border-[#64748B] px-1.5 py-1.5 text-center">{computed.grade}</td>
               <td className="border border-[#64748B] px-1.5 py-1.5 text-center tabular-nums">
-                {computed.gpa.toFixed(2)}
+                {formatGP(computed.gpa, computed.grade, 2)}
               </td>
             </tr>
           </tfoot>
@@ -271,7 +293,9 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
       >
         <div>
           <div className="text-[10px] text-[#64748B] uppercase">GPA</div>
-          <div className="font-bold text-[#0B2545] text-sm tabular-nums">{computed.gpa.toFixed(2)}</div>
+          <div className="font-bold text-[#0B2545] text-sm tabular-nums">
+            {formatGP(computed.gpa, computed.grade, 2)}
+          </div>
         </div>
         <div>
           <div className="text-[10px] text-[#64748B] uppercase">Final Grade</div>
@@ -297,7 +321,7 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
               computed.isPassed ? 'text-[#047857]' : computed.isFailed ? 'text-[#B91C1C]' : 'text-slate-600'
             }`}
           >
-            {computed.result || '-'}
+            {formatResultLabel(computed.result) || '-'}
           </div>
         </div>
       </div>
@@ -317,34 +341,62 @@ export const GradeSheetCard: React.FC<GradeSheetCardProps> = ({
       </div>
 
       {/* Signatures */}
-      <div className={`grid grid-cols-3 gap-4 text-center font-sans ${compact ? 'mt-8 text-[10.5px]' : 'mt-12 text-xs'}`}>
-        {(settings.signatures || []).slice(0, 3).map((sig, i) => (
-          <div key={i}>
-            <div className="border-t border-[#475569] pt-1.5 mx-1 sm:mx-3">
-              <div {...editAttr} className="font-bold text-[#0B2545]">
-                {sig.name || '________________'}
+      <div className={`grid grid-cols-3 gap-4 text-center font-sans ${compact ? 'mt-4 text-[10.5px]' : 'mt-6 text-xs'}`}>
+        {[0, 1, 2].map((i) => {
+          const fallbackTitles = ['Class Teacher', 'Exam Head', 'Principal'];
+          const sig = {
+            name: settings.signatures?.[i]?.name || '',
+            designation: settings.signatures?.[i]?.designation || fallbackTitles[i],
+          };
+          const sigImg = signatureImages?.[String(i)];
+          return (
+            <div key={i} className="flex flex-col justify-end">
+              <div
+                className={`flex items-end justify-center px-2 ${
+                  compact ? 'h-9 mb-0.5' : 'h-12 sm:h-14 mb-1'
+                }`}
+              >
+                {sigImg && (
+                  <img
+                    src={sigImg}
+                    alt={`${sig.designation} signature`}
+                    className={`max-w-full object-contain mix-blend-multiply print:mix-blend-normal ${
+                      compact ? 'max-h-8' : 'max-h-11 sm:max-h-12'
+                    }`}
+                  />
+                )}
               </div>
-              <div {...editAttr} className="text-[#64748B] text-[10px]">
-                {sig.designation}
+              <div className="border-t border-[#475569] pt-1.5 mx-1 sm:mx-3">
+                <div {...editAttr} className="font-bold text-[#0B2545]">
+                  {sig.name || '________________'}
+                </div>
+                <div {...editAttr} className="text-[#64748B] text-[10px]">
+                  {sig.designation}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Mini Grading Scale Reference */}
       {!compact && (
         <div className="mt-5 pt-2.5 border-t border-[#CBD5E1] font-sans">
           <div className="text-[9.5px] font-bold text-[#64748B] uppercase mb-1">
-            Grading Scale ({settings.gradingMode === 'cdc35' ? 'CDC 35%' : 'Excel 35%'})
+            Grading Scale ({settings.gradingMode === 'cdc35' ? 'SEE / CDC Grading System (with NG)' : 'Legacy Excel Grading Scale'})
           </div>
-          <div className="grid grid-cols-4 sm:grid-cols-9 gap-1 text-[9px] text-center">
+          <div className={`grid gap-1 text-[9px] text-center ${scale.length === 8 ? 'grid-cols-4 sm:grid-cols-8' : 'grid-cols-3 sm:grid-cols-9'}`}>
             {scale.map((row) => (
-              <div key={row.grade} className="border border-[#E2E8F0] rounded px-1 py-0.5 bg-slate-50">
-                <div className="font-bold text-[#0B2545]">
-                  {row.grade} ({row.gp.toFixed(1)})
+              <div
+                key={row.grade}
+                className={`border rounded px-1 py-0.5 ${
+                  row.grade === 'NG' ? 'border-red-200 bg-red-50/70' : 'border-[#E2E8F0] bg-slate-50'
+                }`}
+              >
+                <div className={`font-bold ${row.grade === 'NG' ? 'text-[#B91C1C]' : 'text-[#0B2545]'}`}>
+                  {row.grade} ({row.grade === 'NG' ? '-' : row.gp.toFixed(1)})
                 </div>
-                <div className="text-[#64748B] tabular-nums">{row.min}%+</div>
+                <div className="text-[#64748B] tabular-nums">{row.range}</div>
               </div>
             ))}
           </div>

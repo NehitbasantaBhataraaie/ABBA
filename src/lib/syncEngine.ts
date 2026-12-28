@@ -34,6 +34,7 @@ import {
   updateSyncQueueItem,
 } from './indexedDb';
 import { sanitizeId } from './grading';
+import { DEFAULT_LOGO_PATH, DEFAULT_PRODUCER_PATH, LOCKED_PRODUCER_NAME } from './assets';
 
 function safeUrl(val: string | undefined, fallback: string): string {
   const s = String(val || '').trim();
@@ -57,13 +58,10 @@ function buildSchoolPayload(school: SchoolMeta, ownerId: string, isUpdate: boole
     email: String(school.email || '').slice(0, 150),
     activeSheetId: sanitizeId(school.activeSheetId || 'sheet_class5_2081', 'sheet'),
     publicPortalUrl: safeUrl(school.publicPortalUrl, ''),
-    defaultLogoUrl: safeUrl(school.defaultLogoUrl, '/assets/school-logo.jpg'),
-    defaultProducerUrl: safeUrl(school.defaultProducerUrl, '/assets/producer-photo.jpg'),
-    producerName: String(school.producerName || '').slice(0, 120),
-    producerPosition:
-      school.producerPosition === 'left' || school.producerPosition === 'hide'
-        ? school.producerPosition
-        : 'right',
+    defaultLogoUrl: safeUrl(school.defaultLogoUrl, DEFAULT_LOGO_PATH),
+    defaultProducerUrl: DEFAULT_PRODUCER_PATH,
+    producerName: LOCKED_PRODUCER_NAME,
+    producerPosition: school.producerPosition === 'left' ? 'left' : 'right',
     academicYears: (school.academicYears || []).slice(0, 30).map((y) => String(y).slice(0, 20)),
     sections: (school.sections || []).slice(0, 30).map((s) => String(s).slice(0, 20)),
     updatedAt: serverTimestamp(),
@@ -410,13 +408,10 @@ export async function pullCloudData(
         email: String(d.email || ''),
         activeSheetId: String(d.activeSheetId || ''),
         publicPortalUrl: String(d.publicPortalUrl || ''),
-        defaultLogoUrl: String(d.defaultLogoUrl || '/assets/school-logo.jpg'),
-        defaultProducerUrl: String(d.defaultProducerUrl || '/assets/producer-photo.jpg'),
-        producerName: String(d.producerName || ''),
-        producerPosition:
-          d.producerPosition === 'left' || d.producerPosition === 'hide'
-            ? d.producerPosition
-            : 'right',
+        defaultLogoUrl: String(d.defaultLogoUrl || DEFAULT_LOGO_PATH),
+        defaultProducerUrl: DEFAULT_PRODUCER_PATH,
+        producerName: LOCKED_PRODUCER_NAME,
+        producerPosition: d.producerPosition === 'left' ? 'left' : 'right',
         academicYears: Array.isArray(d.academicYears) ? d.academicYears.map(String) : ['2081', '2082'],
         sections: Array.isArray(d.sections) ? d.sections.map(String) : ['A', 'B', 'C'],
         ownerId: String(d.ownerId || ''),

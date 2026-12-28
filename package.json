@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "build:single": "vite build --config vite.singlefile.config.ts",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist server.js standalone",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "eslint": "^10.17.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite-plugin-singlefile": "^2.3.4"
   }
 }

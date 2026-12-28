@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AuthState, Language, SchoolMeta, SyncStatus, TabId } from '../types';
 import { getTabLabel, t } from '../lib/i18n';
+import { FALLBACK_ICON_URL } from '../lib/assets';
 
 interface HeaderProps {
   lang: Language;
@@ -123,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
               src={logoSrc}
               alt={school.name}
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/icon.svg';
+                (e.currentTarget as HTMLImageElement).src = FALLBACK_ICON_URL;
               }}
               className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg bg-white object-cover p-0.5 border border-[#B88322]/60 shrink-0"
             />

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ComputedSheet, Language, ResultSheet, StudentRecord } from '../types';
 import { t } from '../lib/i18n';
+import { formatGP } from '../lib/grading';
 
 interface LedgerTabProps {
   lang: Language;
@@ -64,7 +65,9 @@ export const LedgerTab: React.FC<LedgerTabProps> = ({
     const list = computed.rows.filter((r) => {
       if (filterStatus === 'pass' && !r.isPassed) return false;
       if (filterStatus === 'fail' && !r.isFailed) return false;
-      if (filterSection !== 'all' && (r.student.section || 'A') !== filterSection) return false;
+      const stuSec = String(r.student.section || '').trim();
+      if (filterSection === '__none__' && stuSec !== '') return false;
+      if (filterSection !== 'all' && filterSection !== '__none__' && stuSec !== filterSection) return false;
       if (!q) return true;
       return (
         r.student.name.toLowerCase().includes(q) ||
@@ -193,7 +196,14 @@ export const LedgerTab: React.FC<LedgerTabProps> = ({
             className="px-2 py-1 rounded-lg border border-[#CBD5E1] bg-white font-medium"
           >
             <option value="all">{t(lang, 'section')}: {t(lang, 'all')}</option>
-            {Array.from(new Set([...sections, ...sheet.students.map((s) => s.section || 'A')])).map((sec) => (
+            <option value="__none__">{t(lang, 'noSection')}</option>
+            {Array.from(
+              new Set(
+                [...sections, ...sheet.students.map((s) => String(s.section || '').trim())].filter(
+                  (sec) => sec !== ''
+                )
+              )
+            ).map((sec) => (
               <option key={sec} value={sec}>
                 {sec}
               </option>
@@ -329,13 +339,21 @@ export const LedgerTab: React.FC<LedgerTabProps> = ({
                         />
                       </td>
                       <td className="border border-[#E2E8F0] p-0.5">
-                        <input
-                          type="text"
+                        <select
                           disabled={!canEdit}
-                          value={st.section || 'A'}
+                          value={String(st.section || '').trim()}
                           onChange={(e) => onUpdateStudentField(st.id, { section: e.target.value })}
-                          className="w-full px-1 py-0.5 text-center text-[11px] rounded border border-transparent focus:border-[#0B2545]/40 focus:outline-none disabled:opacity-75"
-                        />
+                          className="w-full px-0.5 py-0.5 text-center text-[11px] bg-transparent rounded border border-transparent focus:border-[#0B2545]/40 focus:outline-none disabled:opacity-75"
+                        >
+                          <option value="">—</option>
+                          {Array.from(
+                            new Set([...sections, String(st.section || '').trim()].filter(Boolean))
+                          ).map((sec) => (
+                            <option key={sec} value={sec}>
+                              {sec}
+                            </option>
+                          ))}
+                        </select>
                       </td>
                       <td className="border border-[#E2E8F0] p-0.5">
                         <input
@@ -405,7 +423,7 @@ export const LedgerTab: React.FC<LedgerTabProps> = ({
                             </td>
                             {sub.hasPr && sub.prFM > 0 && (
                               <td className="border border-[#E2E8F0] px-1 py-1 text-center tabular-nums text-slate-600">
-                                {sc.hasAnyMark ? sc.finalGP.toFixed(1) : ''}
+                                {sc.hasAnyMark ? formatGP(sc.finalGP, sc.finalGrade, 1) : ''}
                               </td>
                             )}
                           </>
@@ -421,7 +439,7 @@ export const LedgerTab: React.FC<LedgerTabProps> = ({
                     {row.hasAnyMarks ? `${row.percent.toFixed(1)}%` : '-'}
                   </td>
                   <td className="border border-[#CBD5E1] px-2 py-1 text-center font-bold tabular-nums text-[#0B2545] bg-slate-50">
-                    {row.hasAnyMarks ? row.gpa.toFixed(2) : '-'}
+                    {row.hasAnyMarks ? formatGP(row.gpa, row.grade, 2) : '-'}
                   </td>
                   <td className="border border-[#CBD5E1] px-2 py-1 text-center font-bold bg-slate-50">
                     {row.grade || '-'}

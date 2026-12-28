@@ -136,7 +136,8 @@ export const GradeSheetTab: React.FC<GradeSheetTabProps> = ({
           >
             {rows.map((r) => (
               <option key={r.student.id} value={r.student.id}>
-                {r.student.sn}. {r.student.name} {r.rankLabel ? `(${r.rankLabel})` : ''} — GPA {r.gpa.toFixed(2)}
+                {r.student.sn}. {r.student.name} {r.rankLabel ? `(${r.rankLabel})` : ''} —{' '}
+                {r.grade === 'NG' ? 'NG (-)' : `GPA ${r.gpa.toFixed(2)}`}
               </option>
             ))}
           </select>
@@ -165,6 +166,7 @@ export const GradeSheetTab: React.FC<GradeSheetTabProps> = ({
             studentPhotoSrc={
               assets.studentPhotos[`${sheet.id}::${current.student.id}`] || current.student.photo
             }
+            signatureImages={assets.signatureImages}
             directEdit={directEdit && canEdit}
           />
         </div>
@@ -181,6 +183,7 @@ export const GradeSheetTab: React.FC<GradeSheetTabProps> = ({
               format={format}
               logoSrc={logoSrc}
               studentPhotoSrc={assets.studentPhotos[`${sheet.id}::${r.student.id}`] || r.student.photo}
+              signatureImages={assets.signatureImages}
               pageBreak
             />
           ))}

@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   FolderArchive,
   KeyRound,
+  Lock,
   LogIn,
   RefreshCw,
   RotateCcw,
@@ -190,25 +191,33 @@ export const CloudBackupTab: React.FC<CloudBackupTabProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <button
             type="button"
-            onClick={onDownloadProjectZip}
-            className="p-3.5 rounded-xl border border-[#0B2545]/25 bg-[#F8FAFC] hover:bg-[#EAF0F7] text-left transition cursor-pointer"
+            disabled
+            aria-disabled="true"
+            className="p-3.5 rounded-xl border border-slate-200 bg-slate-100/80 text-left cursor-not-allowed opacity-80"
           >
-            <FolderArchive className="w-5 h-5 text-[#0B2545] mb-1.5" />
-            <div className="text-xs font-bold text-[#0B2545]">{t(lang, 'downloadProjectZip')}</div>
-            <div className="text-[11px] text-[#64748B] mt-0.5">
-              Single HTML, Portal HTML, Excel, JSON, Rules & README
+            <div className="flex items-center justify-between mb-1.5">
+              <FolderArchive className="w-5 h-5 text-slate-400" />
+              <Lock className="w-4 h-4 text-[#B88322]" />
+            </div>
+            <div className="text-xs font-bold text-slate-600">{t(lang, 'downloadProjectZip')}</div>
+            <div className="text-[11px] text-[#92400E] mt-0.5 font-medium">
+              {lang === 'ne' ? 'डाउनलोड स्थायी रूपमा लक गरिएको छ' : 'Download permanently locked'}
             </div>
           </button>
 
           <button
             type="button"
-            onClick={onDownloadSingleHtml}
-            className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 hover:bg-amber-50 text-left transition cursor-pointer"
+            disabled
+            aria-disabled="true"
+            className="p-3.5 rounded-xl border border-slate-200 bg-slate-100/80 text-left cursor-not-allowed opacity-80"
           >
-            <FileCode2 className="w-5 h-5 text-[#B88322] mb-1.5" />
-            <div className="text-xs font-bold text-[#0B2545]">{t(lang, 'downloadSingleHtml')}</div>
-            <div className="text-[11px] text-[#64748B] mt-0.5">
-              Standalone editable HTML file with baked data
+            <div className="flex items-center justify-between mb-1.5">
+              <FileCode2 className="w-5 h-5 text-slate-400" />
+              <Lock className="w-4 h-4 text-[#B88322]" />
+            </div>
+            <div className="text-xs font-bold text-slate-600">{t(lang, 'downloadSingleHtml')}</div>
+            <div className="text-[11px] text-[#92400E] mt-0.5 font-medium">
+              {lang === 'ne' ? 'डाउनलोड स्थायी रूपमा लक गरिएको छ' : 'Download permanently locked'}
             </div>
           </button>
 

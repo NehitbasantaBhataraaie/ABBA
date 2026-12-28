@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   FolderArchive,
   GraduationCap,
+  ImagePlus,
   Lock,
   Plus,
   Printer,
@@ -28,6 +29,7 @@ import {
 } from '../types';
 import { t } from '../lib/i18n';
 import { getActiveScale } from '../lib/grading';
+import { FALLBACK_ICON_URL, LOCKED_PRODUCER_NAME, fileToSignatureDataUrl } from '../lib/assets';
 
 interface HomeTabProps {
   lang: Language;
@@ -35,9 +37,13 @@ interface HomeTabProps {
   sheet: ResultSheet;
   computed: ComputedSheet;
   producerSrc: string;
+  signatureImages?: Record<string, string>;
   canEdit: boolean;
+  canUploadSignatures?: boolean;
   onUpdateSettings: (patch: Partial<ResultSheet['settings']>) => void;
   onUpdateSchool: (patch: Partial<SchoolMeta>) => void;
+  onApplySectionToAll?: (section: string) => void;
+  onSetSignatureImage: (index: number, dataUrl: string | undefined) => void;
   onOpenSubjects: () => void;
   onNavigateTab: (tab: TabId) => void;
   onExportExcel: () => void;
@@ -53,9 +59,13 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   sheet,
   computed,
   producerSrc,
+  signatureImages,
   canEdit,
+  canUploadSignatures = true,
   onUpdateSettings,
   onUpdateSchool,
+  onApplySectionToAll,
+  onSetSignatureImage,
   onOpenSubjects,
   onNavigateTab,
   onExportExcel,
@@ -70,34 +80,36 @@ export const HomeTab: React.FC<HomeTabProps> = ({
   const [newYear, setNewYear] = useState('');
   const [newSection, setNewSection] = useState('');
 
-  const pos: ProducerPosition = settings.producerPosition || 'right';
+  const pos: ProducerPosition = settings.producerPosition === 'left' ? 'left' : 'right';
 
-  const producerCard = pos !== 'hide' && (
+  const producerCard = (
     <div className="bg-white border border-[#CBD5E1] rounded-xl p-4 flex flex-col items-center text-center shadow-[0_1px_2px_rgba(11,37,69,0.04)]">
-      <div className="w-28 h-32 rounded-lg overflow-hidden border-2 border-[#0B2545]/20 bg-slate-100 mb-3">
+      <div
+        className="w-28 h-32 rounded-lg overflow-hidden border-2 border-[#0B2545]/20 bg-slate-100 mb-3 select-none"
+        onContextMenu={(e) => e.preventDefault()}
+      >
         <img
           src={producerSrc}
           alt={settings.producerName || 'Producer'}
+          draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
           onError={(e) => {
-            (e.currentTarget as HTMLImageElement).src = '/icon.svg';
+            (e.currentTarget as HTMLImageElement).src = FALLBACK_ICON_URL;
           }}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover select-none pointer-events-none"
         />
       </div>
       <div className="text-[11px] font-semibold uppercase tracking-wider text-[#B88322]">
         Prepared By
       </div>
       <div className="text-sm font-bold text-[#0B2545] mt-0.5">
-        {settings.producerName || 'Administrator'}
+        {LOCKED_PRODUCER_NAME}
       </div>
       <div className="text-xs text-[#64748B] mt-1">{settings.schoolName}</div>
-      <button
-        type="button"
-        onClick={() => onNavigateTab('images')}
-        className="mt-3 text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
-      >
-        {t(lang, 'tab_images')} →
-      </button>
+      <div className="mt-2.5 inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#92400E] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+        <Lock className="w-3 h-3" />
+        {lang === 'ne' ? 'स्थायी फोटो (लक)' : 'Locked Photo'}
+      </div>
     </div>
   );
 
@@ -190,19 +202,23 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           </button>
           <button
             type="button"
-            onClick={onDownloadSingleHtml}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white text-[#B88322] border border-amber-200 text-xs font-semibold hover:bg-amber-50 cursor-pointer"
+            disabled
+            aria-disabled="true"
+            title={lang === 'ne' ? 'index.html डाउनलोड लक गरिएको छ' : 'index.html download is locked'}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold cursor-not-allowed opacity-80"
           >
-            <FileCode2 className="w-3.5 h-3.5" />
-            Single HTML
+            <Lock className="w-3.5 h-3.5" />
+            {lang === 'ne' ? 'index.html (लक)' : 'index.html (Locked)'}
           </button>
           <button
             type="button"
-            onClick={onDownloadProjectZip}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white text-[#0B2545] border border-[#CBD5E1] text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+            disabled
+            aria-disabled="true"
+            title={lang === 'ne' ? 'Project ZIP डाउनलोड लक गरिएको छ' : 'Project ZIP download is locked'}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold cursor-not-allowed opacity-80"
           >
-            <FolderArchive className="w-3.5 h-3.5" />
-            Project ZIP
+            <Lock className="w-3.5 h-3.5" />
+            {lang === 'ne' ? 'Project ZIP (लक)' : 'Project ZIP (Locked)'}
           </button>
         </div>
       </div>
@@ -327,6 +343,21 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             />
           </div>
           <div>
+            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">{t(lang, 'presentDays')}</label>
+            <input
+              type="number"
+              min={0}
+              placeholder={lang === 'ne' ? 'जस्तै: 210' : 'e.g. 210'}
+              value={settings.presentDays ?? ''}
+              onChange={(e) =>
+                onUpdateSettings({
+                  presentDays: e.target.value === '' ? '' : Number(e.target.value),
+                })
+              }
+              className="w-full px-3 py-1.5 rounded-lg border border-[#CBD5E1] bg-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#0B2545]/20"
+            />
+          </div>
+          <div>
             <label className="block text-[11px] font-semibold text-[#64748B] mb-1">{t(lang, 'passPercent')}</label>
             <input
               type="number"
@@ -353,8 +384,8 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               onChange={(e) => onUpdateSettings({ gradingMode: e.target.value as GradingMode })}
               className="w-full px-3 py-1.5 rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2545]/20"
             >
-              <option value="excel35">{t(lang, 'excel35Mode')}</option>
               <option value="cdc35">{t(lang, 'cdc35Mode')}</option>
+              <option value="excel35">{t(lang, 'excel35Mode')}</option>
             </select>
           </div>
           <div>
@@ -381,23 +412,26 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-[#64748B] mb-1">{t(lang, 'producerName')}</label>
+            <label className="flex items-center gap-1 text-[11px] font-semibold text-[#64748B] mb-1">
+              <span>{t(lang, 'producerName')}</span>
+              <Lock className="w-3 h-3 text-[#B88322]" aria-hidden="true" />
+            </label>
             <input
               type="text"
-              value={settings.producerName}
-              onChange={(e) => {
-                onUpdateSettings({ producerName: e.target.value });
-                onUpdateSchool({ producerName: e.target.value });
-              }}
-              className="w-full px-3 py-1.5 rounded-lg border border-[#CBD5E1] bg-white focus:outline-none focus:ring-2 focus:ring-[#0B2545]/20"
+              value={LOCKED_PRODUCER_NAME}
+              readOnly
+              disabled
+              aria-readonly="true"
+              title={lang === 'ne' ? 'निर्माताको नाम स्थायी रूपमा लक गरिएको छ' : 'Producer name is permanently locked'}
+              className="w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50/60 text-[#0B2545] font-semibold cursor-not-allowed select-none"
             />
           </div>
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] mb-1">{t(lang, 'producerPosition')}</label>
             <select
-              value={settings.producerPosition}
+              value={settings.producerPosition === 'left' ? 'left' : 'right'}
               onChange={(e) => {
-                const v = e.target.value as ProducerPosition;
+                const v: ProducerPosition = e.target.value === 'left' ? 'left' : 'right';
                 onUpdateSettings({ producerPosition: v });
                 onUpdateSchool({ producerPosition: v });
               }}
@@ -405,7 +439,6 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             >
               <option value="right">{t(lang, 'posRight')}</option>
               <option value="left">{t(lang, 'posLeft')}</option>
-              <option value="hide">{t(lang, 'posHide')}</option>
             </select>
           </div>
           <div className="sm:col-span-2 flex flex-wrap items-center gap-4 pt-2">
@@ -446,36 +479,114 @@ export const HomeTab: React.FC<HomeTabProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white border border-[#CBD5E1] rounded-xl p-4 shadow-[0_1px_2px_rgba(11,37,69,0.04)]">
           <h3 className="text-sm font-bold text-[#0B2545] mb-3">{t(lang, 'signatures')}</h3>
-          <div className="space-y-2">
-            {settings.signatures.map((sig, i) => (
-              <div key={i} className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  disabled={!canEdit}
-                  placeholder={t(lang, 'nameLabel')}
-                  value={sig.name}
-                  onChange={(e) => {
-                    const next = [...settings.signatures];
-                    next[i] = { ...next[i], name: e.target.value };
-                    onUpdateSettings({ signatures: next });
-                  }}
-                  className="px-2.5 py-1.5 text-xs rounded-lg border border-[#CBD5E1] disabled:opacity-70"
-                />
-                <input
-                  type="text"
-                  disabled={!canEdit}
-                  placeholder={t(lang, 'designationLabel')}
-                  value={sig.designation}
-                  onChange={(e) => {
-                    const next = [...settings.signatures];
-                    next[i] = { ...next[i], designation: e.target.value };
-                    onUpdateSettings({ signatures: next });
-                  }}
-                  className="px-2.5 py-1.5 text-xs rounded-lg border border-[#CBD5E1] disabled:opacity-70"
-                />
-              </div>
-            ))}
+          <div className="space-y-3">
+            {[0, 1, 2].map((i) => {
+              const fallbackTitles = ['Class Teacher', 'Exam Head', 'Principal'];
+              const sig = {
+                name: settings.signatures?.[i]?.name || '',
+                designation: settings.signatures?.[i]?.designation || fallbackTitles[i],
+              };
+              const sigImg = signatureImages?.[String(i)];
+              const updateSlot = (patch: Partial<{ name: string; designation: string }>) => {
+                const next = [0, 1, 2].map((idx) => ({
+                  name: settings.signatures?.[idx]?.name || '',
+                  designation: settings.signatures?.[idx]?.designation || fallbackTitles[idx],
+                }));
+                next[i] = { ...next[i], ...patch };
+                onUpdateSettings({ signatures: next });
+              };
+              return (
+                <div
+                  key={i}
+                  className="p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] space-y-2"
+                >
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      disabled={!canEdit}
+                      placeholder={t(lang, 'nameLabel')}
+                      value={sig.name}
+                      onChange={(e) => updateSlot({ name: e.target.value })}
+                      className="px-2.5 py-1.5 text-xs rounded-lg border border-[#CBD5E1] bg-white disabled:opacity-70"
+                    />
+                    <input
+                      type="text"
+                      disabled={!canEdit}
+                      placeholder={t(lang, 'designationLabel')}
+                      value={sig.designation}
+                      onChange={(e) => updateSlot({ designation: e.target.value })}
+                      className="px-2.5 py-1.5 text-xs rounded-lg border border-[#CBD5E1] bg-white disabled:opacity-70"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="h-10 min-w-[130px] max-w-[190px] flex-1 px-2 rounded border border-dashed border-[#CBD5E1] bg-white flex items-center justify-center overflow-hidden">
+                      {sigImg ? (
+                        <img
+                          src={sigImg}
+                          alt={`${sig.designation} signature`}
+                          className="max-h-9 max-w-full object-contain mix-blend-multiply"
+                        />
+                      ) : (
+                        <span className="text-[10.5px] text-slate-400">
+                          {lang === 'ne' ? 'हस्ताक्षर अपलोड छैन' : 'No signature uploaded'}
+                        </span>
+                      )}
+                    </div>
+                    {canUploadSignatures ? (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0B2545] text-white text-[11px] font-semibold cursor-pointer hover:bg-[#133B6B]">
+                          <ImagePlus className="w-3.5 h-3.5" />
+                          {sigImg
+                            ? lang === 'ne'
+                              ? 'बदल्नुहोस्'
+                              : 'Change'
+                            : lang === 'ne'
+                              ? 'हस्ताक्षर अपलोड'
+                              : 'Upload'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              if (!file) return;
+                              try {
+                                const dataUrl = await fileToSignatureDataUrl(file);
+                                onSetSignatureImage(i, dataUrl);
+                              } catch {
+                                // ignore invalid image
+                              }
+                            }}
+                          />
+                        </label>
+                        {sigImg && (
+                          <button
+                            type="button"
+                            onClick={() => onSetSignatureImage(i, undefined)}
+                            className="p-1.5 rounded-lg border border-red-200 text-[#B91C1C] bg-white hover:bg-red-50 cursor-pointer"
+                            title={lang === 'ne' ? 'हस्ताक्षर हटाउनुहोस्' : 'Remove signature'}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-amber-50 border border-amber-200 text-[10.5px] font-semibold text-[#92400E]">
+                        <Lock className="w-3 h-3" />
+                        {lang === 'ne' ? 'Admin लगइन आवश्यक' : 'Admin login required'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
+          <p className="mt-2 text-[10.5px] text-[#64748B]">
+            {lang === 'ne'
+              ? 'सुझाव: सेतो वा पारदर्शी (PNG) ब्याकग्राउन्डको हस्ताक्षर फोटो अपलोड गर्दा ग्रेड सिटमा अझ सफा देखिन्छ।'
+              : 'Tip: PNG or clean white-background signature images look sharpest on printed Grade Sheets.'}
+          </p>
         </div>
 
         <div className="bg-white border border-[#CBD5E1] rounded-xl p-4 shadow-[0_1px_2px_rgba(11,37,69,0.04)]">
@@ -532,27 +643,115 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             </div>
 
             <div>
-              <div className="text-[11px] font-semibold text-[#64748B] mb-1.5">{t(lang, 'section')}</div>
-              <div className="flex flex-wrap gap-1.5 mb-2">
-                {(school.sections || []).map((sec) => (
-                  <span key={sec} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-50 text-[#0F766E] text-xs font-medium">
-                    {sec}
-                    {canEdit && (school.sections || []).length > 1 && (
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div className="text-[11px] font-semibold text-[#64748B]">{t(lang, 'section')}</div>
+                {(() => {
+                  const counts: Record<string, number> = {};
+                  sheet.students.forEach((st) => {
+                    const key = String(st.section || '').trim() || '__none__';
+                    counts[key] = (counts[key] || 0) + 1;
+                  });
+                  const summary = Object.entries(counts)
+                    .map(([k, n]) => `${k === '__none__' ? (lang === 'ne' ? 'छैन' : 'None') : k}: ${n}`)
+                    .join(', ');
+                  return summary ? (
+                    <span className="text-[10px] text-[#64748B] tabular-nums">{summary}</span>
+                  ) : null;
+                })()}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                <button
+                  type="button"
+                  disabled={!canEdit}
+                  onClick={() => canEdit && onUpdateSettings({ defaultSection: '' })}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded border text-xs font-medium transition-colors ${
+                    String(settings.defaultSection || '').trim() === ''
+                      ? 'bg-[#0B2545] text-white border-[#0B2545]'
+                      : 'bg-slate-50 text-slate-700 border-[#CBD5E1] hover:bg-slate-100'
+                  } ${canEdit ? 'cursor-pointer' : 'opacity-80 cursor-default'}`}
+                >
+                  {t(lang, 'noSection')}
+                </button>
+                {(school.sections || []).map((sec) => {
+                  const isActive = String(settings.defaultSection || '').trim() === sec;
+                  return (
+                    <span
+                      key={sec}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#0F766E] text-white border-[#0F766E]'
+                          : 'bg-teal-50 text-[#0F766E] border-teal-200'
+                      }`}
+                    >
                       <button
                         type="button"
-                        onClick={() =>
-                          onUpdateSchool({
-                            sections: (school.sections || []).filter((x) => x !== sec),
-                          })
-                        }
-                        className="text-slate-400 hover:text-red-600 cursor-pointer"
+                        disabled={!canEdit}
+                        onClick={() => canEdit && onUpdateSettings({ defaultSection: sec })}
+                        className={canEdit ? 'cursor-pointer' : 'cursor-default'}
                       >
-                        <Trash2 className="w-3 h-3" />
+                        {sec}
                       </button>
-                    )}
-                  </span>
-                ))}
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const remaining = (school.sections || []).filter((x) => x !== sec);
+                            onUpdateSchool({ sections: remaining });
+                            if (String(settings.defaultSection || '').trim() === sec) {
+                              onUpdateSettings({ defaultSection: '' });
+                            }
+                          }}
+                          className={`${
+                            isActive ? 'text-teal-100 hover:text-white' : 'text-slate-400 hover:text-red-600'
+                          } cursor-pointer`}
+                          title={t(lang, 'delete')}
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      )}
+                    </span>
+                  );
+                })}
               </div>
+
+              <div className="mb-2.5 p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="text-[11px] font-semibold text-[#475569] whitespace-nowrap">
+                    {t(lang, 'classSection')}:
+                  </label>
+                  <select
+                    disabled={!canEdit}
+                    value={String(settings.defaultSection || '').trim()}
+                    onChange={(e) => onUpdateSettings({ defaultSection: e.target.value })}
+                    className="flex-1 min-w-[130px] px-2 py-1 text-xs rounded-lg border border-[#CBD5E1] bg-white disabled:opacity-75"
+                  >
+                    <option value="">{t(lang, 'noSection')}</option>
+                    {Array.from(
+                      new Set(
+                        [
+                          ...(school.sections || []),
+                          String(settings.defaultSection || '').trim(),
+                        ].filter(Boolean)
+                      )
+                    ).map((sec) => (
+                      <option key={sec} value={sec}>
+                        {sec}
+                      </option>
+                    ))}
+                  </select>
+                  {canEdit && onApplySectionToAll && sheet.students.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onApplySectionToAll(String(settings.defaultSection || '').trim())}
+                      className="px-2.5 py-1 rounded-lg bg-[#0B2545] text-white text-[11px] font-semibold hover:bg-[#133B6B] cursor-pointer whitespace-nowrap"
+                    >
+                      {t(lang, 'applyToAllStudents')} ({sheet.students.length})
+                    </button>
+                  )}
+                </div>
+              </div>
+
               {canEdit && (
                 <div className="flex gap-1.5">
                   <input
@@ -591,29 +790,39 @@ export const HomeTab: React.FC<HomeTabProps> = ({
           <table className="w-full text-xs border-collapse">
             <thead>
               <tr className="bg-[#EAF0F7] text-[#0B2545]">
+                <th className="border border-[#CBD5E1] px-2 py-1.5">Percentage</th>
                 <th className="border border-[#CBD5E1] px-2 py-1.5">Grade</th>
-                <th className="border border-[#CBD5E1] px-2 py-1.5">Range</th>
-                <th className="border border-[#CBD5E1] px-2 py-1.5">GP</th>
-                <th className="border border-[#CBD5E1] px-2 py-1.5 text-left">Description</th>
+                <th className="border border-[#CBD5E1] px-2 py-1.5">CGPA</th>
+                <th className="border border-[#CBD5E1] px-2 py-1.5 text-left">Remarks</th>
                 <th className="border border-[#CBD5E1] px-2 py-1.5">Students</th>
               </tr>
             </thead>
             <tbody>
               {scale.map((row) => {
                 const count = stats.gradeCounts[row.grade] || 0;
+                const isNg = row.grade === 'NG';
                 return (
-                  <tr key={row.grade} className={count > 0 ? 'bg-slate-50/70' : ''}>
-                    <td className="border border-[#E2E8F0] px-2 py-1 font-bold text-center text-[#0B2545]">
+                  <tr
+                    key={row.grade}
+                    className={isNg ? 'bg-red-50/60' : count > 0 ? 'bg-slate-50/70' : ''}
+                  >
+                    <td className="border border-[#E2E8F0] px-2 py-1 text-center tabular-nums">
+                      {row.range}
+                    </td>
+                    <td
+                      className={`border border-[#E2E8F0] px-2 py-1 font-bold text-center ${
+                        isNg ? 'text-[#B91C1C]' : 'text-[#0B2545]'
+                      }`}
+                    >
                       {row.grade}
                     </td>
-                    <td className="border border-[#E2E8F0] px-2 py-1 text-center tabular-nums">
-                      {row.min}%+
+                    <td className="border border-[#E2E8F0] px-2 py-1 text-center tabular-nums font-semibold">
+                      {isNg ? '-' : row.gp.toFixed(1)}
                     </td>
-                    <td className="border border-[#E2E8F0] px-2 py-1 text-center tabular-nums">
-                      {row.gp.toFixed(1)}
+                    <td className={`border border-[#E2E8F0] px-2 py-1 ${isNg ? 'text-[#B91C1C] font-medium' : ''}`}>
+                      {row.label}
                     </td>
-                    <td className="border border-[#E2E8F0] px-2 py-1">{row.label}</td>
-                    <td className="border border-[#E2E8F0] px-2 py-1 text-center font-bold tabular-nums text-[#0F766E]">
+                    <td className={`border border-[#E2E8F0] px-2 py-1 text-center font-bold tabular-nums ${isNg && count > 0 ? 'text-[#B91C1C]' : 'text-[#0F766E]'}`}>
                       {count}
                     </td>
                   </tr>
@@ -670,11 +879,9 @@ export const HomeTab: React.FC<HomeTabProps> = ({
     <div className="space-y-4">
       <div
         className={`grid gap-4 items-start ${
-          pos === 'hide'
-            ? 'grid-cols-1'
-            : pos === 'left'
-              ? 'grid-cols-1 lg:grid-cols-[220px_1fr]'
-              : 'grid-cols-1 lg:grid-cols-[1fr_220px]'
+          pos === 'left'
+            ? 'grid-cols-1 lg:grid-cols-[220px_1fr]'
+            : 'grid-cols-1 lg:grid-cols-[1fr_220px]'
         }`}
       >
         {pos === 'left' && producerCard}

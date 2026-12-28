@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, Printer } from 'lucide-react';
 import { ComputedSheet, Language, LedgerView, ResultSheet } from '../types';
 import { t } from '../lib/i18n';
+import { formatGP } from '../lib/grading';
 
 interface IndividualLedgerTabProps {
   lang: Language;
@@ -53,7 +54,7 @@ export const IndividualLedgerTab: React.FC<IndividualLedgerTabProps> = ({
         cls: sc.failed ? 'text-[#B91C1C] bg-red-50/70 font-bold' : 'text-[#0B2545] font-semibold',
       };
     return {
-      text: sc.hasAnyMark ? sc.finalGP.toFixed(1) : '-',
+      text: sc.hasAnyMark ? formatGP(sc.finalGP, sc.finalGrade, 1) : '-',
       cls: sc.failed ? 'text-[#B91C1C]' : '',
     };
   };

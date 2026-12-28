@@ -247,11 +247,14 @@ export const StudentEditModal: React.FC<StudentEditModalProps> = ({
           <div>
             <label className="block text-[11px] font-semibold text-[#64748B] mb-1">{t(lang, 'section')}</label>
             <select
-              value={form.section || 'A'}
+              value={String(form.section || '').trim()}
               onChange={(e) => set({ section: e.target.value })}
               className="w-full px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] bg-white"
             >
-              {Array.from(new Set([...sections, form.section || 'A'])).map((sec) => (
+              <option value="">{t(lang, 'noSection')}</option>
+              {Array.from(
+                new Set([...sections, String(form.section || '').trim()].filter(Boolean))
+              ).map((sec) => (
                 <option key={sec} value={sec}>
                   {sec}
                 </option>
@@ -498,7 +501,7 @@ export const ExcelImportModal: React.FC<ExcelImportModalProps> = ({
                   <td className="border border-[#E2E8F0] px-2 py-1 text-center tabular-nums">{s.sn}</td>
                   <td className="border border-[#E2E8F0] px-2 py-1">{s.name}</td>
                   <td className="border border-[#E2E8F0] px-2 py-1 text-center">{s.symbolNo || '-'}</td>
-                  <td className="border border-[#E2E8F0] px-2 py-1 text-center">{s.section || 'A'}</td>
+                  <td className="border border-[#E2E8F0] px-2 py-1 text-center">{s.section ? s.section : '—'}</td>
                 </tr>
               ))}
             </tbody>

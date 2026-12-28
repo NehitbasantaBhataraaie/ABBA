@@ -1,7 +1,8 @@
 import React from 'react';
-import { ImagePlus, RotateCcw, Trash2, User } from 'lucide-react';
+import { ImagePlus, Lock, RotateCcw, Trash2, User } from 'lucide-react';
 import { Language, LocalAssets, ResultSheet } from '../types';
 import { t } from '../lib/i18n';
+import { FALLBACK_ICON_URL, fileToSignatureDataUrl } from '../lib/assets';
 
 interface ImagesTabProps {
   lang: Language;
@@ -10,9 +11,10 @@ interface ImagesTabProps {
   logoSrc: string;
   producerSrc: string;
   canEdit: boolean;
+  canUploadSignatures?: boolean;
   onSetSchoolLogo: (dataUrl: string | undefined) => void;
-  onSetProducerPhoto: (dataUrl: string | undefined) => void;
   onSetStudentPhoto: (studentId: string, dataUrl: string) => void;
+  onSetSignatureImage: (index: number, dataUrl: string | undefined) => void;
   onUpdateSettings: (patch: Partial<ResultSheet['settings']>) => void;
 }
 
@@ -48,9 +50,10 @@ export const ImagesTab: React.FC<ImagesTabProps> = ({
   logoSrc,
   producerSrc,
   canEdit,
+  canUploadSignatures = true,
   onSetSchoolLogo,
-  onSetProducerPhoto,
   onSetStudentPhoto,
+  onSetSignatureImage,
   onUpdateSettings,
 }) => {
   const handlePick = async (
@@ -75,7 +78,7 @@ export const ImagesTab: React.FC<ImagesTabProps> = ({
             src={logoSrc}
             alt="School Logo"
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = '/icon.svg';
+              (e.currentTarget as HTMLImageElement).src = FALLBACK_ICON_URL;
             }}
             className="w-28 h-28 object-cover rounded-xl border border-[#CBD5E1] bg-slate-50 mb-3"
           />
@@ -105,58 +108,145 @@ export const ImagesTab: React.FC<ImagesTabProps> = ({
           </div>
         </div>
 
-        {/* Producer Photo */}
+        {/* Producer Photo — Permanently Locked */}
         <div className="bg-white border border-[#CBD5E1] rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(11,37,69,0.04)] flex flex-col items-center text-center">
-          <h3 className="text-sm font-bold text-[#0B2545] mb-3">{t(lang, 'producerPhotoTitle')}</h3>
-          <img
-            src={producerSrc}
-            alt="Producer"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = '/icon.svg';
-            }}
-            className="w-28 h-32 object-cover rounded-xl border border-[#CBD5E1] bg-slate-50 mb-3"
-          />
-          <div className="flex flex-wrap justify-center gap-2 mb-3">
-            {canEdit && (
-              <>
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F766E] text-white text-xs font-semibold cursor-pointer hover:bg-[#0d655e]">
-                  <ImagePlus className="w-3.5 h-3.5" />
-                  {t(lang, 'upload')}
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => handlePick(e, (url) => onSetProducerPhoto(url), 420)}
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={() => onSetProducerPhoto(undefined)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CBD5E1] text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  {t(lang, 'restoreDefault')}
-                </button>
-              </>
-            )}
+          <div className="inline-flex items-center gap-1.5 mb-3">
+            <h3 className="text-sm font-bold text-[#0B2545]">{t(lang, 'producerPhotoTitle')}</h3>
+            <Lock className="w-3.5 h-3.5 text-[#B88322]" aria-hidden="true" />
+          </div>
+          <div
+            className="w-28 h-32 rounded-xl border-2 border-[#0B2545]/25 bg-slate-50 overflow-hidden mb-3 select-none"
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            <img
+              src={producerSrc}
+              alt="Producer"
+              draggable={false}
+              onContextMenu={(e) => e.preventDefault()}
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = FALLBACK_ICON_URL;
+              }}
+              className="w-full h-full object-cover select-none pointer-events-none"
+            />
+          </div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[#92400E] text-[11px] font-semibold mb-3">
+            <Lock className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {lang === 'ne'
+                ? 'स्थायी फोटो — सम्पादन वा परिवर्तन गर्न मिल्दैन'
+                : 'Locked photo — cannot be edited or replaced'}
+            </span>
           </div>
           <div className="flex items-center gap-2 text-xs">
             <span className="text-[#64748B] font-medium">{t(lang, 'producerPosition')}:</span>
             <select
               disabled={!canEdit}
-              value={sheet.settings.producerPosition}
+              value={sheet.settings.producerPosition === 'left' ? 'left' : 'right'}
               onChange={(e) =>
                 onUpdateSettings({
-                  producerPosition: e.target.value as ResultSheet['settings']['producerPosition'],
+                  producerPosition: e.target.value === 'left' ? 'left' : 'right',
                 })
               }
               className="px-2 py-1 rounded border border-[#CBD5E1] bg-white"
             >
               <option value="left">{t(lang, 'posLeft')}</option>
               <option value="right">{t(lang, 'posRight')}</option>
-              <option value="hide">{t(lang, 'posHide')}</option>
             </select>
           </div>
+        </div>
+      </div>
+
+      {/* Signatory Signatures (Class Teacher, Exam Head, Principal) */}
+      <div className="bg-white border border-[#CBD5E1] rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(11,37,69,0.04)]">
+        <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+          <h3 className="text-sm font-bold text-[#0B2545]">
+            {lang === 'ne'
+              ? 'हस्ताक्षरकर्ताहरूको हस्ताक्षर (Class Teacher / Exam Head / Principal)'
+              : 'Signatory Signatures (Class Teacher / Exam Head / Principal)'}
+          </h3>
+          <p className="text-[11px] text-[#64748B]">
+            {lang === 'ne'
+              ? 'सबै ग्रेड सिट र प्रिन्टमा स्वतः देखिन्छ (IndexedDB मा सुरक्षित)'
+              : 'Automatically shown on all Grade Sheets & prints (saved in IndexedDB)'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[0, 1, 2].map((i) => {
+            const fallbackTitles = ['Class Teacher', 'Exam Head', 'Principal'];
+            const sig = {
+              name: sheet.settings.signatures?.[i]?.name || '',
+              designation: sheet.settings.signatures?.[i]?.designation || fallbackTitles[i],
+            };
+            const sigImg = assets.signatureImages?.[String(i)];
+            return (
+              <div
+                key={i}
+                className="border border-[#E2E8F0] rounded-xl p-3 bg-[#F8FAFC] flex flex-col items-center text-center"
+              >
+                <div className="text-xs font-bold text-[#0B2545]">{sig.designation}</div>
+                <div className="text-[11px] text-[#64748B] mb-2">{sig.name || '—'}</div>
+                <div className="w-full h-16 rounded-lg border border-dashed border-[#CBD5E1] bg-white flex items-center justify-center px-2 mb-2.5 overflow-hidden">
+                  {sigImg ? (
+                    <img
+                      src={sigImg}
+                      alt={`${sig.designation} signature`}
+                      className="max-h-14 max-w-full object-contain mix-blend-multiply"
+                    />
+                  ) : (
+                    <span className="text-[11px] text-slate-400">
+                      {lang === 'ne' ? 'हस्ताक्षर अपलोड छैन' : 'No signature yet'}
+                    </span>
+                  )}
+                </div>
+                {canUploadSignatures ? (
+                  <div className="flex items-center gap-1.5">
+                    <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0B2545] text-white text-xs font-semibold cursor-pointer hover:bg-[#133B6B]">
+                      <ImagePlus className="w-3.5 h-3.5" />
+                      {sigImg
+                        ? lang === 'ne'
+                          ? 'बदल्नुहोस्'
+                          : 'Change'
+                        : lang === 'ne'
+                          ? 'हस्ताक्षर अपलोड'
+                          : 'Upload'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          try {
+                            const dataUrl = await fileToSignatureDataUrl(file);
+                            onSetSignatureImage(i, dataUrl);
+                          } catch {
+                            // ignore invalid file
+                          }
+                        }}
+                      />
+                    </label>
+                    {sigImg && (
+                      <button
+                        type="button"
+                        onClick={() => onSetSignatureImage(i, undefined)}
+                        className="p-1.5 rounded-lg border border-red-200 text-[#B91C1C] bg-white hover:bg-red-50 cursor-pointer"
+                        title={lang === 'ne' ? 'हस्ताक्षर हटाउनुहोस्' : 'Remove signature'}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-amber-50 border border-amber-200 text-[11px] font-semibold text-[#92400E]">
+                    <Lock className="w-3 h-3" />
+                    {lang === 'ne' ? 'Admin लगइन आवश्यक' : 'Admin login required'}
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 

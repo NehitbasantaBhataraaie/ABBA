@@ -9,7 +9,8 @@ import {
   Subject,
   SyncQueueItem,
 } from '../types';
-import { sanitizeId } from './grading';
+import { sanitizeId, SEE_DEFAULT_REMARKS } from './grading';
+import { DEFAULT_LOGO_PATH, DEFAULT_PRODUCER_PATH, LOCKED_PRODUCER_NAME } from './assets';
 
 const DB_NAME = 'aadrash_rms_db_v3';
 const DB_VERSION = 1;
@@ -64,7 +65,7 @@ export function normalizeStudent(raw: Partial<StudentRecord>, index: number): St
     schoolName: String(raw.schoolName ?? ''),
     address: String(raw.address ?? ''),
     symbolNo: String(raw.symbolNo ?? ''),
-    section: String(raw.section ?? 'A'),
+    section: raw.section === undefined || raw.section === null ? '' : String(raw.section).trim(),
     name: String(raw.name ?? 'Unnamed Student'),
     sex,
     dob: String(raw.dob ?? ''),
@@ -88,19 +89,22 @@ export function normalizeSheet(raw: Partial<ResultSheet>, fallbackSettings?: She
   const mergedSettings: SheetSettings = {
     ...baseSettings,
     ...(raw.settings || {}),
+    presentDays: raw.settings?.presentDays ?? baseSettings.presentDays ?? '',
+    defaultSection:
+      raw.settings?.defaultSection === undefined || raw.settings?.defaultSection === null
+        ? ''
+        : String(raw.settings.defaultSection).trim(),
     phone: String(raw.settings?.phone ?? baseSettings.phone ?? ''),
     email: String(raw.settings?.email ?? baseSettings.email ?? ''),
+    producerName: LOCKED_PRODUCER_NAME,
     portalUrl: String(raw.settings?.portalUrl ?? baseSettings.portalUrl ?? ''),
     lookupMode: raw.settings?.lookupMode === 'strict' ? 'strict' : 'easy',
-    gradingMode: raw.settings?.gradingMode === 'cdc35' ? 'cdc35' : 'excel35',
+    gradingMode: raw.settings?.gradingMode === 'excel35' ? 'excel35' : 'cdc35',
     cdcSeparateCheck: Boolean(raw.settings?.cdcSeparateCheck),
     feedbackMode: (raw.settings?.feedbackMode === 1 || raw.settings?.feedbackMode === 3
       ? raw.settings.feedbackMode
       : 2) as 1 | 2 | 3,
-    producerPosition:
-      raw.settings?.producerPosition === 'left' || raw.settings?.producerPosition === 'hide'
-        ? raw.settings.producerPosition
-        : 'right',
+    producerPosition: raw.settings?.producerPosition === 'left' ? 'left' : 'right',
     signatures:
       Array.isArray(raw.settings?.signatures) && raw.settings.signatures.length > 0
         ? raw.settings.signatures
@@ -155,9 +159,9 @@ export function buildDefaultSchoolMeta(): SchoolMeta {
     email: ds.email || '',
     activeSheetId: originalData.activeSheetId,
     publicPortalUrl: '',
-    defaultLogoUrl: originalData.defaultLogoUrl || '/assets/school-logo.jpg',
-    defaultProducerUrl: originalData.defaultProducerUrl || '/assets/producer-photo.jpg',
-    producerName: ds.producerName || '',
+    defaultLogoUrl: originalData.defaultLogoUrl || DEFAULT_LOGO_PATH,
+    defaultProducerUrl: DEFAULT_PRODUCER_PATH,
+    producerName: LOCKED_PRODUCER_NAME,
     producerPosition: (ds.producerPosition as SchoolMeta['producerPosition']) || 'right',
     academicYears: ['2080', '2081', '2082', '2083'],
     sections: ['A', 'B', 'C'],
@@ -173,6 +177,7 @@ export function buildEmptyAssets(): LocalAssets {
     schoolLogo: undefined,
     producerPhoto: undefined,
     studentPhotos: {},
+    signatureImages: {},
   };
 }
 
@@ -192,10 +197,38 @@ export async function loadInitialData(): Promise<{
   const lastSyncedAt = ((await db.get('meta', 'lastSyncedAt')) as string | undefined) || null;
 
   if (existingSheets.length > 0 && existingMeta) {
+    const gradingVer = Number((await db.get('meta', 'gradingSchemaVersion')) || 1);
+    let finalSheets = existingSheets;
+    if (gradingVer < 2) {
+      finalSheets = existingSheets.map((sh) => ({
+        ...sh,
+        settings: {
+          ...sh.settings,
+          gradingMode: 'cdc35' as const,
+          passPercent: 30,
+          remarks: SEE_DEFAULT_REMARKS,
+        },
+      }));
+      const tx = db.transaction(['meta', 'sheets'], 'readwrite');
+      for (const sh of finalSheets) await tx.objectStore('sheets').put(sh);
+      await tx.objectStore('meta').put(2, 'gradingSchemaVersion');
+      await tx.done;
+    }
+    const cleanedAssets: LocalAssets = {
+      ...(existingAssets || buildEmptyAssets()),
+      producerPhoto: undefined,
+      signatureImages: existingAssets?.signatureImages || {},
+    };
+    const cleanedSchool: SchoolMeta = {
+      ...existingMeta,
+      defaultProducerUrl: DEFAULT_PRODUCER_PATH,
+      producerName: LOCKED_PRODUCER_NAME,
+      producerPosition: existingMeta.producerPosition === 'left' ? 'left' : 'right',
+    };
     return {
-      school: existingMeta,
-      sheets: existingSheets.sort((a, b) => a.label.localeCompare(b.label)),
-      assets: existingAssets || buildEmptyAssets(),
+      school: cleanedSchool,
+      sheets: finalSheets.sort((a, b) => a.label.localeCompare(b.label)),
+      assets: cleanedAssets,
       queue: existingQueue || [],
       lastSyncedAt,
       migratedFromLegacy: false,
@@ -217,9 +250,6 @@ export async function loadInitialData(): Promise<{
         if (!parsed) continue;
         if (parsed.schoolLogo && typeof parsed.schoolLogo === 'string') {
           migratedAssets.schoolLogo = parsed.schoolLogo;
-        }
-        if (parsed.producerPhoto && typeof parsed.producerPhoto === 'string') {
-          migratedAssets.producerPhoto = parsed.producerPhoto;
         }
         if (Array.isArray(parsed.sheets) && parsed.sheets.length > 0) {
           migratedSheets = parsed.sheets.map((s: Partial<ResultSheet>) => normalizeSheet(s));

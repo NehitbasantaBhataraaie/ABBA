@@ -23,21 +23,53 @@ export const EXCEL_SCALE = [
   { min: 0, grade: 'E', gp: 0.8, label: 'Very Insufficient' },
 ];
 
-export function getCDCScale(passPercent = 35) {
+export const SEE_DEFAULT_REMARKS: RemarkRule[] = [
+  { minGpa: 3.6, grade: 'A+', standard: 'Outstanding', editable: 'Excellent ! keep it up' },
+  { minGpa: 3.2, grade: 'A', standard: 'Excellent', editable: 'Outstanding! keep it up' },
+  { minGpa: 2.8, grade: 'B+', standard: 'Very Good', editable: 'Well done, keep improving' },
+  { minGpa: 2.4, grade: 'B', standard: 'Good', editable: 'Very good, stay focused' },
+  { minGpa: 2.0, grade: 'C+', standard: 'Satisfactory', editable: 'Good effort, need more practice' },
+  { minGpa: 1.6, grade: 'C', standard: 'Acceptable', editable: 'Work harder for better result' },
+  { minGpa: 0.01, grade: 'D', standard: 'Basic', editable: 'Needs regular study and guidance' },
+  { minGpa: 0, grade: 'NG', standard: 'Not Graded', editable: 'Not Graded — needs extra effort' },
+];
+
+export function formatGP(gp: number, grade?: string, decimals = 1): string {
+  const g = String(grade || '').trim().toUpperCase();
+  if (g === 'NG' || g === 'AB' || g === '') return '-';
+  if (!Number.isFinite(gp)) return '-';
+  return gp.toFixed(decimals);
+}
+
+export function formatResultLabel(result?: string): string {
+  const raw = String(result || '').trim();
+  const lower = raw.toLowerCase();
+  if (lower === 'pass' || lower === 'passed') return 'PASSED';
+  if (lower === 'fail' || lower === 'failed') return 'FAILED';
+  return raw;
+}
+
+export function getCDCScale(passPercent = 30) {
+  const pp = Number.isFinite(passPercent) ? passPercent : 30;
   return [
-    { min: 90, grade: 'A+', gp: 4.0, label: 'Outstanding' },
-    { min: 80, grade: 'A', gp: 3.6, label: 'Excellent' },
-    { min: 70, grade: 'B+', gp: 3.2, label: 'Very Good' },
-    { min: 60, grade: 'B', gp: 2.8, label: 'Good' },
-    { min: 50, grade: 'C+', gp: 2.4, label: 'Satisfactory' },
-    { min: 40, grade: 'C', gp: 2.0, label: 'Acceptable' },
-    { min: passPercent, grade: 'D', gp: 1.6, label: 'Basic' },
-    { min: 0, grade: 'NG', gp: 0.0, label: 'Not Graded' },
+    { min: 90, max: 100, range: '90 to 100', grade: 'A+', gp: 4.0, label: 'Outstanding' },
+    { min: 80, max: 90, range: '80 to 90', grade: 'A', gp: 3.6, label: 'Excellent' },
+    { min: 70, max: 80, range: '70 to 80', grade: 'B+', gp: 3.2, label: 'Very Good' },
+    { min: 60, max: 70, range: '60 to 70', grade: 'B', gp: 2.8, label: 'Good' },
+    { min: 50, max: 60, range: '50 to 60', grade: 'C+', gp: 2.4, label: 'Satisfactory' },
+    { min: 40, max: 50, range: '40 to 50', grade: 'C', gp: 2.0, label: 'Acceptable' },
+    { min: pp, max: 40, range: `${pp} to 40`, grade: 'D', gp: 1.6, label: 'Basic' },
+    { min: 0, max: pp, range: `Below ${pp}`, grade: 'NG', gp: 0.0, label: 'Not Graded' },
   ];
 }
 
-export function getActiveScale(mode: GradingMode, passPercent = 35) {
-  return mode === 'cdc35' ? getCDCScale(passPercent) : EXCEL_SCALE;
+export function getActiveScale(mode: GradingMode, passPercent = 30) {
+  if (mode === 'cdc35') return getCDCScale(passPercent);
+  return EXCEL_SCALE.map((r, i) => ({
+    ...r,
+    max: i === 0 ? 100 : EXCEL_SCALE[i - 1].min,
+    range: i === 0 ? `${r.min} to 100` : i === EXCEL_SCALE.length - 1 ? `Below ${EXCEL_SCALE[i - 1].min}` : `${r.min} to ${EXCEL_SCALE[i - 1].min}`,
+  }));
 }
 
 export function isAbsentToken(raw: unknown): boolean {
@@ -58,8 +90,8 @@ export function parseMark(raw: unknown): { value: number | null; absent: boolean
 
 export function gradeFromPercent(
   pct: number | null,
-  mode: GradingMode = 'excel35',
-  passPercent = 35
+  mode: GradingMode = 'cdc35',
+  passPercent = 30
 ): { grade: string; gp: number; label: string } {
   if (pct === null || Number.isNaN(pct)) return { grade: '', gp: 0, label: '' };
   const clamped = Math.max(0, Math.min(100, pct));
@@ -73,7 +105,7 @@ export function gradeFromPercent(
   return { grade: last.grade, gp: last.gp, label: last.label };
 }
 
-export function gradeFromGpa(gpa: number, mode: GradingMode = 'excel35'): { grade: string; label: string } {
+export function gradeFromGpa(gpa: number, mode: GradingMode = 'cdc35'): { grade: string; label: string } {
   if (!gpa && mode === 'cdc35') return { grade: 'NG', label: 'Not Graded' };
   const table =
     mode === 'cdc35'
@@ -127,8 +159,10 @@ export function getRemarkForGpa(
   isFailed: boolean
 ): string {
   if (feedbackMode === 3) return '';
-  if (isFailed && gpa <= 0) {
-    return feedbackMode === 2 ? 'Needs more effort in failed subjects' : 'Not Graded';
+  if (isFailed) {
+    const ngRule = remarks.find((r) => String(r.grade).toUpperCase() === 'NG');
+    if (ngRule) return feedbackMode === 2 ? ngRule.editable || ngRule.standard : ngRule.standard;
+    return feedbackMode === 2 ? 'Not Graded — needs extra effort' : 'Not Graded';
   }
   const sorted = [...remarks].sort((a, b) => b.minGpa - a.minGpa);
   for (const rule of sorted) {
@@ -151,8 +185,8 @@ export function sanitizeId(input: string, fallbackPrefix = 'id'): string {
 
 export function computeSheet(sheet: ResultSheet): ComputedSheet {
   const settings = sheet.settings;
-  const mode: GradingMode = settings.gradingMode || 'excel35';
-  const passPct = Number(settings.passPercent ?? 35);
+  const mode: GradingMode = settings.gradingMode || 'cdc35';
+  const passPct = Number(settings.passPercent ?? 30);
   const cdcSeparate = Boolean(settings.cdcSeparateCheck);
   const activeSubjects: Subject[] = (sheet.subjects || []).filter((s) => s.active);
 
@@ -291,13 +325,13 @@ export function computeSheet(sheet: ResultSheet): ComputedSheet {
     } else if (allSubjectsAbsent) {
       autoResult = 'Absent';
     } else if (failedSubjects > 0) {
-      autoResult = mode === 'cdc35' ? 'NG' : 'Fail';
+      autoResult = mode === 'cdc35' ? 'NG' : 'FAILED';
     } else {
-      autoResult = mode === 'excel35' ? (percent >= 35 ? 'Pass' : 'C. P.') : 'Pass';
+      autoResult = mode === 'excel35' ? (percent >= passPct ? 'PASSED' : 'C. P.') : 'PASSED';
     }
 
     const override = String(student.resultOverride || '').trim();
-    const finalResult = override || autoResult;
+    const finalResult = formatResultLabel(override || autoResult);
     const lowerRes = finalResult.toLowerCase();
     const isFailed =
       lowerRes === 'fail' || lowerRes === 'ng' || lowerRes === 'failed' || lowerRes === 'absent' || lowerRes === 'ab';
@@ -494,7 +528,7 @@ export function inflateDirectResultHash(hash: string): { sheet: ResultSheet; com
       gradeClass: payload.sc.c,
       schoolDays: Number(payload.sc.d) || 220,
       resultDate: payload.sc.rd,
-      gradingMode: payload.sc.gm || 'excel35',
+      gradingMode: payload.sc.gm || 'cdc35',
       passPercent: Number(payload.sc.pp) || 35,
       feedbackMode: payload.sc.fm || 2,
       producerName: payload.sc.pn || '',
@@ -571,5 +605,65 @@ export function getEffectivePortalUrl(sheetPortalUrl?: string, globalPortalUrl?:
     return sheetUrl.replace(/\/+$/, '');
   }
   if (typeof window !== 'undefined') return window.location.origin + window.location.pathname;
+  return '';
+}
+
+/**
+ * Returns true if the URL is a private local/dev preview host that returns 403
+ * to external visitors (Facebook, WhatsApp, Messenger, or students' phones).
+ */
+export function isPrivatePreviewUrl(url?: string): boolean {
+  const val = (url || '').trim().toLowerCase();
+  if (!val) return true;
+  return (
+    val.includes('ais-dev-') ||
+    val.includes('localhost') ||
+    val.includes('127.0.0.1') ||
+    val.includes('0.0.0.0')
+  );
+}
+
+/**
+ * Returns true if the URL points to an AI Studio preview/shared host (which can
+ * return 403 unless the app has been published / made publicly accessible).
+ */
+export function isAiStudioHostUrl(url?: string): boolean {
+  const val = (url || '').trim().toLowerCase();
+  return val.includes('ais-dev-') || val.includes('ais-pre-');
+}
+
+/**
+ * Builds the URL of the completely separate, read-only `result.html` portal
+ * so shared Facebook/WhatsApp/Messenger/student links NEVER open the main
+ * school management system and never leak the private `ais-dev-` dev URL.
+ */
+export function getResultPortalUrl(sheetPortalUrl?: string, globalPortalUrl?: string): string {
+  const cleanCustom = (raw?: string): string => {
+    const val = (raw || '').trim();
+    if (!val || !val.startsWith('http')) return '';
+    if (isPrivatePreviewUrl(val)) return '';
+    const withoutHashOrQuery = val.split('#')[0].split('?')[0].replace(/\/+$/, '');
+    if (/\/result\.html$/i.test(withoutHashOrQuery)) return withoutHashOrQuery;
+    if (/\.html$/i.test(withoutHashOrQuery)) {
+      // Replace index.html (or any management html file) with result.html in the same folder
+      return withoutHashOrQuery.replace(/\/[^/]+\.html$/i, '/result.html');
+    }
+    return `${withoutHashOrQuery}/result.html`;
+  };
+
+  const fromGlobal = cleanCustom(globalPortalUrl);
+  if (fromGlobal) return fromGlobal;
+  const fromSheet = cleanCustom(sheetPortalUrl);
+  if (fromSheet) return fromSheet;
+
+  if (typeof window !== 'undefined') {
+    // Never share the private ais-dev- dev server URL (causes Google 403 for others)
+    const origin = window.location.origin.replace(/^https:\/\/ais-dev-/i, 'https://ais-pre-');
+    const dir = window.location.pathname
+      .replace(/\/index\.html$/i, '/')
+      .replace(/\/result\.html$/i, '/')
+      .replace(/\/+$/, '');
+    return `${origin}${dir}/result.html`;
+  }
   return '';
 }

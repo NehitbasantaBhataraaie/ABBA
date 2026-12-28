@@ -16,9 +16,15 @@ import {
 } from './types';
 import { t } from './lib/i18n';
 import {
+  DEFAULT_LOGO_PATH,
+  DEFAULT_PRODUCER_PATH,
+  LOCKED_PRODUCER_NAME,
+  resolveAssetUrl,
+} from './lib/assets';
+import {
   buildDirectResultHash,
   computeSheet,
-  getEffectivePortalUrl,
+  getResultPortalUrl,
   inflateDirectResultHash,
   sanitizeId,
 } from './lib/grading';
@@ -65,6 +71,7 @@ import { ImagesTab } from './components/ImagesTab';
 import { CloudBackupTab } from './components/CloudBackupTab';
 import { GuideTab } from './components/GuideTab';
 import { GradeSheetCard } from './components/GradeSheetCard';
+import { PublicResultView } from './components/PublicResultView';
 import {
   ExcelImportModal,
   NewSheetModal,
@@ -105,8 +112,12 @@ export default function App() {
     isBootstrappedAdmin: false,
   });
 
-  // Direct #r= link view
+  // Direct #r= link view & isolated Facebook shared class/portal result view
   const [directView, setDirectView] = useState<ReturnType<typeof inflateDirectResultHash>>(null);
+  const [publicResultMode, setPublicResultMode] = useState<{ active: boolean; sheetId: string }>({
+    active: false,
+    sheetId: '',
+  });
 
   // Modals
   const [showSubjectsModal, setShowSubjectsModal] = useState(false);
@@ -145,11 +156,13 @@ export default function App() {
 
   const computedActive = useMemo(() => computeSheet(activeSheet), [activeSheet]);
 
-  const logoSrc = assets.schoolLogo || school.defaultLogoUrl || '/assets/school-logo.jpg';
-  const producerSrc = assets.producerPhoto || school.defaultProducerUrl || '/assets/producer-photo.jpg';
+  const logoSrc = assets.schoolLogo || resolveAssetUrl(school.defaultLogoUrl, DEFAULT_LOGO_PATH);
+  // Producer/technician photo is permanently locked to the built-in official image
+  const producerSrc = resolveAssetUrl(DEFAULT_PRODUCER_PATH);
 
-  // Keep admin-locked cloud editing when signed in as non-admin; allow local editing before sign-in so offline work isn't blocked
+  // Cloud/record editing requires verified Admin sign-in; local signature image upload also works before sign-in
   const canEdit = authState.isAdmin;
+  const canUploadSignatures = !authState.user || authState.isAdmin;
 
   const syncStatus: SyncStatus = useMemo(() => {
     let st: SyncStatus['state'] = syncState;
@@ -203,41 +216,57 @@ export default function App() {
   useEffect(() => {
     const handleHash = () => {
       const h = window.location.hash || '';
+      const params = new URLSearchParams(window.location.search || '');
+      const resultOnlyParam = params.get('mode') === 'result' || params.get('portal') === '1';
+
       if (h.startsWith('#r=')) {
         const inflated = inflateDirectResultHash(h);
         if (inflated) {
           setDirectView(inflated);
+          setPublicResultMode({ active: false, sheetId: '' });
           return;
         }
       }
       setDirectView(null);
-      if (h === '#portal') setActiveTab('portal');
-      else if (h.startsWith('#class=')) {
+      if (h.startsWith('#class=')) {
         const id = decodeURIComponent(h.slice(7));
         setActiveSheetId(id);
-        setActiveTab('portal');
+        setPublicResultMode({ active: true, sheetId: id });
+      } else if (h === '#portal' || resultOnlyParam) {
+        setPublicResultMode({ active: true, sheetId: params.get('class') || '' });
+      } else {
+        setPublicResultMode({ active: false, sheetId: '' });
       }
     };
     handleHash();
     window.addEventListener('hashchange', handleHash);
 
     (async () => {
-      const [prefLang, init] = await Promise.all([loadLanguagePref(), loadInitialData()]);
-      setLang(prefLang);
-      setSchool(init.school);
-      setSheets(init.sheets);
-      setAssets(init.assets);
-      setSyncQueue(init.queue);
-      setLastSyncedAt(init.lastSyncedAt);
-      const initialActive =
-        init.sheets.find((s) => s.id === init.school.activeSheetId)?.id || init.sheets[0].id;
-      setActiveSheetId(initialActive);
-      setSelectedStudentId(init.sheets[0]?.students[0]?.id || null);
-      if (init.migratedFromLegacy) {
-        notify(t(prefLang, 'migratedFromLegacy'));
+      try {
+        const [prefLang, init] = await Promise.all([loadLanguagePref(), loadInitialData()]);
+        setLang(prefLang);
+        setSchool(init.school);
+        setSheets(init.sheets);
+        setAssets(init.assets);
+        setSyncQueue(init.queue);
+        setLastSyncedAt(init.lastSyncedAt);
+        const initialActive =
+          init.sheets.find((s) => s.id === init.school.activeSheetId)?.id || init.sheets[0].id;
+        setActiveSheetId(initialActive);
+        setSelectedStudentId(init.sheets[0]?.students[0]?.id || null);
+        if (init.migratedFromLegacy) {
+          notify(t(prefLang, 'migratedFromLegacy'));
+        }
+      } catch (err) {
+        console.error('Boot error (falling back to defaults):', err);
+      } finally {
+        setBooted(true);
       }
-      setBooted(true);
-      await testConnection();
+      try {
+        await testConnection();
+      } catch {
+        // Offline or unreachable Firestore is expected offline
+      }
     })();
 
     return () => window.removeEventListener('hashchange', handleHash);
@@ -459,7 +488,7 @@ export default function App() {
           sn: i + 1,
           name: `Student ${i + 1}`,
           schoolName: school.name,
-          section: school.sections[0] || 'A',
+          section: activeSheet.settings.defaultSection ?? '',
           marks: {},
         },
         i
@@ -587,7 +616,7 @@ export default function App() {
         name: `New Student ${maxSn + 1}`,
         schoolName: activeSheet.settings.schoolName,
         schoolCode: activeSheet.students[0]?.schoolCode || '',
-        section: school.sections[0] || 'A',
+        section: activeSheet.settings.defaultSection ?? '',
         marks: {},
       },
       activeSheet.students.length
@@ -636,7 +665,7 @@ export default function App() {
   const handleCopyStudentLink = async (studentId: string) => {
     const row = computedActive.rows.find((r) => r.student.id === studentId);
     if (!row) return;
-    const base = getEffectivePortalUrl(activeSheet.settings.portalUrl, school.publicPortalUrl);
+    const base = getResultPortalUrl(activeSheet.settings.portalUrl, school.publicPortalUrl);
     const url = `${base}${buildDirectResultHash(activeSheet, row)}`;
     try {
       await navigator.clipboard.writeText(url);
@@ -688,6 +717,9 @@ export default function App() {
       const nextSchool: SchoolMeta = {
         ...school,
         ...(restored.school || {}),
+        defaultProducerUrl: DEFAULT_PRODUCER_PATH,
+        producerName: LOCKED_PRODUCER_NAME,
+        producerPosition: restored.school?.producerPosition === 'left' ? 'left' : 'right',
         activeSheetId: restored.sheets[0].id,
       };
       setSchool(nextSchool);
@@ -699,7 +731,12 @@ export default function App() {
         const nextAssets: LocalAssets = {
           ...assets,
           ...restored.assets,
+          producerPhoto: undefined,
           studentPhotos: { ...assets.studentPhotos, ...(restored.assets.studentPhotos || {}) },
+          signatureImages: {
+            ...(assets.signatureImages || {}),
+            ...(restored.assets.signatureImages || {}),
+          },
         };
         setAssets(nextAssets);
         await saveAssetsLocal(nextAssets);
@@ -757,11 +794,23 @@ export default function App() {
     notify(t(lang, 'savedLocally'));
   };
 
-  const handleSetProducerPhoto = async (dataUrl: string | undefined) => {
-    const next = { ...assets, producerPhoto: dataUrl };
+  const handleSetSignatureImage = async (index: number, dataUrl: string | undefined) => {
+    const key = String(index);
+    const nextSigs = { ...(assets.signatureImages || {}) };
+    if (dataUrl) nextSigs[key] = dataUrl;
+    else delete nextSigs[key];
+    const next = { ...assets, signatureImages: nextSigs };
     setAssets(next);
     await saveAssetsLocal(next);
-    notify(t(lang, 'savedLocally'));
+    notify(
+      dataUrl
+        ? lang === 'ne'
+          ? 'हस्ताक्षर सुरक्षित भयो!'
+          : 'Signature saved!'
+        : lang === 'ne'
+          ? 'हस्ताक्षर हटाइयो!'
+          : 'Signature removed!'
+    );
   };
 
   const handleSetStudentPhoto = async (studentId: string, dataUrl: string) => {
@@ -775,39 +824,51 @@ export default function App() {
     notify(t(lang, 'savedLocally'));
   };
 
-  // Direct #r= link view for Facebook shared results
+  // Isolated direct #r= result sheet view for Facebook shared links (NO access to homepage/admin portal)
   if (directView) {
     return (
       <ErrorBoundary>
-        <div className="min-h-screen bg-[#F3F6FA] py-6 px-3">
-          <div className="no-print max-w-[820px] mx-auto mb-4 flex items-center justify-between gap-2 flex-wrap">
-            <button
-              type="button"
-              onClick={() => {
-                window.location.hash = '';
-                setDirectView(null);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold text-[#0B2545] cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              {t(lang, 'back')}
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0B2545] text-white text-xs font-semibold cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              {t(lang, 'pdf')}
-            </button>
-          </div>
-          <GradeSheetCard
-            sheet={directView.sheet}
-            computed={directView.computed}
-            activeSubjects={directView.sheet.subjects.filter((s) => s.active)}
-            format="A"
-            logoSrc={logoSrc}
-          />
+        <div className="min-h-screen flex flex-col bg-[#F3F6FA]">
+          <header className="no-print bg-[#0B2545] text-white border-b-2 border-[#B88322]">
+            <div className="max-w-[840px] mx-auto px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={logoSrc}
+                  alt={directView.sheet.settings.schoolName}
+                  className="w-10 h-10 rounded-lg object-cover bg-white p-0.5 shrink-0"
+                />
+                <div className="min-w-0">
+                  <h1 className="text-sm font-bold truncate leading-tight">
+                    {directView.sheet.settings.schoolName}
+                  </h1>
+                  <p className="text-[11px] text-slate-200 truncate">
+                    {directView.sheet.settings.examination} — {directView.sheet.settings.academicYear}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0d655e] text-white text-xs font-semibold cursor-pointer shrink-0"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                {t(lang, 'pdf')}
+              </button>
+            </div>
+          </header>
+          <main className="flex-1 py-5 px-3">
+            <GradeSheetCard
+              sheet={directView.sheet}
+              computed={directView.computed}
+              activeSubjects={directView.sheet.subjects.filter((s) => s.active)}
+              format="A"
+              logoSrc={logoSrc}
+              signatureImages={assets.signatureImages}
+            />
+          </main>
+          <footer className="no-print border-t border-[#CBD5E1] bg-white py-2.5 px-4 text-center text-[11px] text-[#64748B]">
+            {directView.sheet.settings.schoolName} • {directView.sheet.settings.address}
+          </footer>
         </div>
       </ErrorBoundary>
     );
@@ -818,6 +879,23 @@ export default function App() {
       <div className="min-h-screen flex items-center justify-center bg-[#F3F6FA] text-[#0B2545] text-sm font-semibold">
         {t(lang, 'loading')}
       </div>
+    );
+  }
+
+  // Isolated student-only result lookup view for Facebook shared #class= / #portal links (NO access to main homepage/admin)
+  if (publicResultMode.active) {
+    return (
+      <ErrorBoundary>
+        <PublicResultView
+          lang={lang}
+          school={school}
+          sheets={sheets}
+          initialSheetId={publicResultMode.sheetId || activeSheet.id}
+          logoSrc={logoSrc}
+          assets={assets}
+          onToggleLang={handleToggleLang}
+        />
+      </ErrorBoundary>
     );
   }
 
@@ -866,25 +944,63 @@ export default function App() {
               sheet={activeSheet}
               computed={computedActive}
               producerSrc={producerSrc}
+              signatureImages={assets.signatureImages}
               canEdit={canEdit}
+              canUploadSignatures={canUploadSignatures}
               onUpdateSettings={(patch) =>
                 persistSheet({
                   ...activeSheet,
-                  settings: { ...activeSheet.settings, ...patch },
+                  settings: {
+                    ...activeSheet.settings,
+                    ...patch,
+                    producerName: LOCKED_PRODUCER_NAME,
+                  },
                   savedAt: new Date().toISOString().slice(0, 10),
                 })
               }
-              onUpdateSchool={(patch) => persistSchool({ ...school, ...patch })}
+              onUpdateSchool={(patch) =>
+                persistSchool({
+                  ...school,
+                  ...patch,
+                  defaultProducerUrl: DEFAULT_PRODUCER_PATH,
+                  producerName: LOCKED_PRODUCER_NAME,
+                })
+              }
+              onApplySectionToAll={(sec) => {
+                const cleanSec = sec.trim();
+                const nextStudents = activeSheet.students.map((st) => ({
+                  ...st,
+                  section: cleanSec,
+                }));
+                persistSheet({
+                  ...activeSheet,
+                  settings: {
+                    ...activeSheet.settings,
+                    defaultSection: cleanSec,
+                    producerName: LOCKED_PRODUCER_NAME,
+                  },
+                  students: nextStudents,
+                  savedAt: new Date().toISOString().slice(0, 10),
+                });
+                notify(
+                  cleanSec
+                    ? lang === 'ne'
+                      ? `सबै विद्यार्थीमा सेक्सन "${cleanSec}" लागू गरियो।`
+                      : `Applied section "${cleanSec}" to all students.`
+                    : lang === 'ne'
+                      ? 'सबै विद्यार्थीलाई "सेक्सन छैन" मा सेट गरियो।'
+                      : 'Set all students to No Section.'
+                );
+              }}
+              onSetSignatureImage={handleSetSignatureImage}
               onOpenSubjects={() => setShowSubjectsModal(true)}
               onNavigateTab={setActiveTab}
               onExportExcel={() => exportExcelWorkbook(school, sheets)}
-              onDownloadSingleHtml={async () => {
-                await downloadSingleHtmlFile(school, sheets, assets);
-                notify('Single HTML downloaded!');
+              onDownloadSingleHtml={() => {
+                notify(lang === 'ne' ? 'index.html डाउनलोड लक गरिएको छ।' : 'index.html download is locked.');
               }}
-              onDownloadProjectZip={async () => {
-                await downloadCompleteProjectZip(school, sheets, assets);
-                notify('Project ZIP downloaded!');
+              onDownloadProjectZip={() => {
+                notify(lang === 'ne' ? 'ZIP फाइल डाउनलोड लक गरिएको छ।' : 'Project ZIP download is locked.');
               }}
               onSyncNow={handleSyncNow}
               onSignIn={handleSignIn}
@@ -965,9 +1081,10 @@ export default function App() {
               logoSrc={logoSrc}
               producerSrc={producerSrc}
               canEdit={canEdit}
+              canUploadSignatures={canUploadSignatures}
               onSetSchoolLogo={handleSetSchoolLogo}
-              onSetProducerPhoto={handleSetProducerPhoto}
               onSetStudentPhoto={handleSetStudentPhoto}
+              onSetSignatureImage={handleSetSignatureImage}
               onUpdateSettings={(patch) =>
                 persistSheet({
                   ...activeSheet,
@@ -998,17 +1115,15 @@ export default function App() {
                 exportExcelWorkbook(school, sheets);
                 notify('Excel workbook downloaded!');
               }}
-              onDownloadSingleHtml={async () => {
-                await downloadSingleHtmlFile(school, sheets, assets);
-                notify('Single HTML downloaded!');
+              onDownloadSingleHtml={() => {
+                notify(lang === 'ne' ? 'index.html डाउनलोड लक गरिएको छ।' : 'index.html download is locked.');
               }}
               onDownloadPortalHtml={async () => {
                 await downloadPortalOnlyHtmlFile(school, sheets, assets);
                 notify('Student-Only Portal HTML downloaded!');
               }}
-              onDownloadProjectZip={async () => {
-                await downloadCompleteProjectZip(school, sheets, assets);
-                notify('Project ZIP downloaded!');
+              onDownloadProjectZip={() => {
+                notify(lang === 'ne' ? 'ZIP फाइल डाउनलोड लक गरिएको छ।' : 'Project ZIP download is locked.');
               }}
               onResetOriginal={handleResetOriginal}
               onClearCurrentSheet={handleClearCurrentSheet}
